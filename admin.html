@@ -1,0 +1,359 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Admin · Eduverse Excellence</title>
+<style>:root{--bg:#f4f5fb;--sf:#fff;--ink:#14183a;--mut:#585d82;--pri:#2347d5;--line:#dfe3f1;--sb:linear-gradient(180deg,#0b1040,#0b1f6b);color-scheme:light}@media(prefers-color-scheme:dark){:root{--bg:#0b0e22;--sf:#141939;--ink:#eef0ff;--mut:#a4aad2;--pri:#8fa8ff;--line:#252b57;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,'Hind Siliguri',sans-serif;background:var(--bg);color:var(--ink)}a{color:var(--pri)}button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--sf);border-radius:10px;padding:8px 14px;transition:.2s}button:hover{transform:translateY(-1px)}button.p,button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+input[type=checkbox]{width:auto!important}.edf{display:block}.btn-l{display:inline-block;padding:10px 18px;border-radius:99px;background:var(--pri);color:#fff;text-decoration:none;margin:4px 6px 4px 0}input,select,textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}input:focus,select:focus,textarea:focus{outline:2px solid var(--pri)}
+#app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}#app>div{min-width:0}main{min-width:0}aside{background:var(--sb);color:#dfe2ff;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}aside h4{margin:16px 10px 6px;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#9aa0d8;font-weight:600}
+aside button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;border-radius:10px;padding:9px 12px}aside button:hover,aside button.on{background:rgba(255,255,255,.14)}
+.top{display:flex;gap:10px;align-items:center;padding:12px 20px;background:var(--sf);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.top b{font-size:1.1rem}#mt{display:none}main{padding:20px;max-width:1100px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;animation:in .35s both}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}label{font-size:.82rem;color:var(--mut);display:block;margin-bottom:3px}small{color:var(--mut)}.ok{color:#0f9d86}.bad{color:#e0524f}code{background:var(--bg);padding:2px 8px;border-radius:8px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.9rem}.sc{overflow-x:auto}.n{display:inline-block;min-width:22px;padding:0 7px;border-radius:99px;background:#e0524f;color:#fff;font-size:.75rem;margin-left:6px;text-align:center}
+.st{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.st .card{margin:0;text-align:center}.st b{font-size:2rem;display:block}
+#login{max-width:360px;margin:12vh auto}@media(max-width:860px){#app{grid-template-columns:minmax(0,1fr)}.top a{display:none}.top{flex-wrap:wrap}aside{position:fixed;z-index:20;width:250px;transform:translateX(-105%);transition:.3s}aside.open{transform:none}#mt{display:inline-block}}</style><link rel="stylesheet" href="admin.css"></head><body>
+<div id="login" hidden><section class="login-card">
+<div class="login-brand"><span class="login-mark" aria-hidden="true">E</span><div><b>Eduverse Excellence</b><small>ADMIN CONSOLE</small></div></div>
+<div class="login-heading"><span class="eyebrow">SECURE ADMIN ACCESS</span><h1 id="login-title">Welcome back</h1><p id="login-description">Sign in with your authorized administrator account.</p></div>
+<form id="login-form">
+<label for="u">Email address</label><input id="u" type="email" autocomplete="username" placeholder="admin@example.com" required>
+<label for="p">Password</label><input id="p" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+<p id="m" class="auth-message" role="status" aria-live="polite"></p>
+<button class="p login-submit" id="go" type="submit">Sign in <span aria-hidden="true">→</span></button>
+<button class="forgot-link" id="forgot" type="button">Forgot password?</button>
+</form>
+<form id="reset" hidden>
+<div class="reset-heading"><h2>Set a new password</h2><p>Choose a password with at least 8 characters.</p></div>
+<label for="rp">New password</label><input id="rp" type="password" autocomplete="new-password" minlength="8" required>
+<p id="rm" class="auth-message" role="status" aria-live="polite"></p>
+<button class="p login-submit" type="submit">Update password <span aria-hidden="true">→</span></button>
+</form>
+</section><p class="login-foot">Protected workspace · Authentication by Supabase</p></div>
+<div id="app" hidden><aside id="sd"></aside><div><div class="top"><button id="mt" aria-label="Toggle navigation">☰</button><b id="ttl"></b><span style="flex:1"></span><div class="top-links"><span id="adm-email" style="font-size:.85rem;color:var(--mut);margin-right:6px"></span><a class="btn-top" href="index.html" target="_blank">🌐 Website</a><a class="btn-top" href="portal.html" target="_blank">🎓 Portal</a><button id="out">Sign out</button></div></div><main id="pn"></main></div></div>
+<script>window.EV_CONFIG={supabaseUrl:"%VITE_SUPABASE_URL%",supabaseAnonKey:"%VITE_SUPABASE_ANON_KEY%"}</script><script type="module" src="common.js"></script>
+<script type="module">
+const SB=EV.SB,KEY=EV.KEY;
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S=null;const ld=()=>{try{return JSON.parse(localStorage.getItem("ev-s"))}catch(e){return null}},sv=d=>{S=d;try{localStorage.setItem("ev-s",JSON.stringify(d))}catch(e){}};
+async function refresh(){if(!S||!S.refresh_token)return false;const r=await fetch(SB+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:S.refresh_token})});if(!r.ok)return false;sv(await r.json());return true}
+const hdr=pr=>({apikey:KEY,Authorization:"Bearer "+(S&&S.access_token),"Content-Type":"application/json",Prefer:pr||"return=representation"});
+async function api(p,o={},retry=1){const r=await fetch(SB+"/rest/v1/"+p,{method:o.m||"GET",headers:hdr(o.pr),body:o.b?JSON.stringify(o.b):undefined});
+if(r.status===401&&retry&&await refresh())return api(p,o,0);if(!r.ok)throw new Error(await r.text());
+if(o.m&&o.m!=="GET"&&!p.startsWith("audit_log"))fetch(SB+"/rest/v1/audit_log",{method:"POST",headers:hdr("return=minimal"),body:JSON.stringify({actor:S.user&&S.user.id||null,action:o.m+" "+p.split("?")[0],detail:{}})}).catch(()=>0);
+return r.status===204?null:r.json().catch(()=>null)}
+async function call(b){
+  try{
+    const r=await fetch(SB+"/rest/v1/rpc/admin_users_action",{method:"POST",headers:hdr(),body:JSON.stringify({action:b.action,p_username:b.username,p_full_name:b.full_name||null})});
+    if(r.ok){
+      const j=await r.json();
+      if(j&&!j.error)return j;
+      if(j&&j.error)throw new Error(j.error);
+    }else if(r.status===401&&await refresh()){
+      return call(b);
+    }
+  }catch(x){
+    if(x.message&&!x.message.includes("Failed to fetch"))throw x;
+  }
+  const r=await fetch(SB+"/functions/v1/admin-users",{method:"POST",headers:hdr(),body:JSON.stringify(b)});
+  if(r.status===401&&await refresh())return call(b);
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||"Request failed");
+  return j;
+}
+const pt=(t,id,b)=>api(t+"?id=eq."+id,{m:"PATCH",b,pr:"return=minimal"}),pf=async()=>Object.fromEntries((await api("profiles?select=id,username,full_name")).map(x=>[x.id,x]));
+const sel=(a,v,x="")=>`<select ${x}>${a.map(s=>`<option ${s===v?"selected":""}>${s}</option>`).join("")}</select>`,card=h=>`<div class="card sc">${h}</div>`,when=d=>d?new Date(d).toLocaleString():"";
+const getSet=async k=>((await api("settings?key=eq."+k+"&select=value"))[0]||{}).value||{},saveSet=(k,v)=>api("settings?on_conflict=key",{m:"POST",pr:"resolution=merge-duplicates,return=minimal",b:[{key:k,value:v,updated_at:new Date().toISOString()}]});
+const box=j=>`<div class="card" style="border-color:#0f9d86;background:color-mix(in srgb,#0f9d86 6%,var(--sf))"><div style="display:flex;justify-content:space-between;align-items:center"><b>Account Ready: ${esc(j.username)}</b><button type="button" class="p" onclick="navigator.clipboard.writeText('${esc(j.temp_password)}').then(()=>{this.textContent='Copied ✓';setTimeout(()=>this.textContent='Copy',2000)})">Copy Password</button></div><div style="margin-top:8px">Temporary Password: <code style="font-size:1.25rem;font-weight:700;letter-spacing:.05em">${esc(j.temp_password)}</code></div><small style="color:var(--mut);display:block;margin-top:6px">Send this temporary password to the student. They will choose their own permanent password on their first login.</small></div>`;
+function showLogin(message=""){$("#app").hidden=true;$("#login").hidden=false;$("#m").textContent=message}
+function clearSession() {localStorage.removeItem("ev-s");S=null}
+async function checkAdmin(){let r=await fetch(SB+"/rest/v1/rpc/is_admin",{method:"POST",headers:hdr(),body:"{}"});if(r.status===401&&await refresh())r=await fetch(SB+"/rest/v1/rpc/is_admin",{method:"POST",headers:hdr(),body:"{}"});return r}
+async function start(){showLogin("Checking your administrator session…");S=ld();if(!S||!S.access_token){clearSession();showLogin();return}
+try{let user=await fetch(SB+"/auth/v1/user",{headers:{apikey:KEY,Authorization:"Bearer "+S.access_token}});if(user.status===401&&await refresh())user=await fetch(SB+"/auth/v1/user",{headers:{apikey:KEY,Authorization:"Bearer "+S.access_token}});
+if(user.status===401){clearSession();showLogin("Your session has expired. Please sign in again.");return}
+if(!user.ok)throw new Error("Could not verify your session. Please try again.");
+S.user=await user.json();sv(S);
+const admin=await checkAdmin();if(admin.status===401){clearSession();showLogin("Your session could not be verified. Please sign in again.");return}if(!admin.ok)throw new Error("Could not verify administrator access. Please try again.");
+if(await admin.json()!==true){clearSession();showLogin("This account is not authorized as an administrator. Run supabase_setup.sql in Supabase to grant access.");return}
+$("#m").textContent="";$("#adm-email").textContent=S.user&&S.user.email||"";$("#login").hidden=true;$("#app").hidden=false;menu();tab("ov")
+}catch(e){showLogin(e.message||"Could not verify your session. Please try again.")}}
+$("#login-form").onsubmit=async e=>{e.preventDefault();const button=$("#go");button.disabled=true;$("#m").textContent="Signing in…";
+try{const r=await fetch(SB+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({email:$("#u").value.trim().toLowerCase(),password:$("#p").value})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.access_token)throw new Error(d.msg||d.message||"Email or password is incorrect.");sv(d);await start()}
+catch(e){$("#m").textContent=e.message||"Sign-in failed. Please try again."}
+finally{button.disabled=false}};
+$("#forgot").onclick=async()=>{const email=$("#u").value.trim().toLowerCase();if(!email){$("#m").textContent="Enter your admin email first.";$("#u").focus();return}const button=$("#forgot");button.disabled=true;$("#m").textContent="Sending recovery email…";
+try{const redirect=location.origin+location.pathname,r=await fetch(SB+"/auth/v1/recover?redirect_to="+encodeURIComponent(redirect),{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({email})});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).msg||"Could not send the recovery email.");$("#m").textContent="If this admin account exists, a recovery link has been sent."}
+catch(e){$("#m").textContent=e.message||"Could not send the recovery email."}finally{button.disabled=false}};
+$("#reset").onsubmit=async e=>{e.preventDefault();const password=$("#rp").value,button=$("#reset button[type=submit]");button.disabled=true;$("#rm").textContent="Updating password…";
+try{const r=await fetch(SB+"/auth/v1/user",{method:"PUT",headers:hdr(),"body":JSON.stringify({password})});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).msg||"Could not update the password.");history.replaceState(null,"",location.pathname);$("#reset").hidden=true;$("#login-form").hidden=false;$("#login-title").textContent="Welcome back";$("#login-description").textContent="Sign in with your authorized administrator account.";$("#rm").textContent="";$("#rp").value="";await start()}
+catch(e){$("#rm").textContent=e.message||"Could not update the password."}finally{button.disabled=false}};
+$("#out").onclick=async()=>{const session=S;clearSession();$("#app").hidden=true;$("#login").hidden=false;$("#login-form").hidden=false;$("#reset").hidden=true;$("#u").value="";$("#p").value="";$("#m").textContent="Signing out…";
+try{const r=await fetch(SB+"/auth/v1/logout",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+(session&&session.access_token||"")}});if(!r.ok)throw new Error("Supabase could not confirm sign-out.");$("#m").textContent="Signed out."}
+catch(e){$("#m").textContent="Signed out on this device. Remote sign-out could not be confirmed; sign in again when online."}};$("#mt").onclick=()=>$("#sd").classList.toggle("open");
+const G=[["",[["ov","Overview"],["ins","Insights"]]],["People",[["reg","Registrations"],["stu","Students"],["pw","Password requests"],["ap","Appointments"],["adr","Add-on requests"],["pb","Help requests"]]],["Money",[["pay","Payments"],["bil","Monthly bills"],["ex","Exams"]]],["Learning",[["sjt","Subjects (portal tiles)"],["li","Study materials"],["crs","Courses"],["add","Add-ons"],["tm","Testimonials"],["rou","Routine"],["not","Notices"],["tch","Teachers"]]],["Website",[["stg","Storage & Media"],["vis","Visual editor"],["txt","Website text"],["off","Offers"],["set","Settings & hero badges"],["look","Logo, colours & sections"]]]];
+function menu(){$("#sd").innerHTML='<h3 style="margin:6px 10px">Eduverse Admin</h3>'+G.map(g=>(g[0]?`<h4>${g[0]}</h4>`:"")+g[1].map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join("")).join("");$("#sd").onclick=e=>{if(e.target.dataset.t){tab(e.target.dataset.t);$("#sd").classList.remove("open")}}}
+function tab(t){document.querySelectorAll("#sd button").forEach(b=>{const on=b.dataset.t===t;b.classList.toggle("on",on);if(on)$("#ttl").textContent=b.textContent});$("#pn").onclick=$("#pn").onchange=null;$("#pn").innerHTML="<p>Loading…</p>";
+const m={ov,ins,vis,stg,tm:()=>ed("testimonials",EV.F.testimonials,EV.DEF.testimonials(),"sort"),sjt:()=>ed("course_subjects",SJF,EV.DEF.course_subjects(),"sort"),reg,stu,pw,ap,adr,pb,pay,bil,ex,txt,set,look,li:()=>ed("learning_items",LF,{course_slug:"science",kind:"plan",title_en:"New item",published:false},"created_at.desc"),crs:()=>ed("courses",CF,{slug:"course-"+Date.now().toString(36),name_en:"New course",published:false,sort:99}),add:()=>ed("addons",AF,{name_en:"New add-on",active:false,sort:99}),rou:()=>ed("routine",RF,{subject_en:"New item",published:false,sort:99}),not:()=>ed("notices",NF,{title_en:"New notice",published:false},"created_at.desc"),tch:()=>ed("teachers",TF,{full_name:"New teacher",published:false,verified:false,sort:99}),off:()=>ed("offers",OF,{title_en:"New offer",discount_value:0,active:false,sort:99})};m[t]().catch(e=>$("#pn").innerHTML=`<p class="bad">${esc(e.message)}</p>`)}
+async function ov(){const q=(t,f)=>api(t+"?select=id&"+f).then(r=>r.length);const[a,b,c,d,e,f]=await Promise.all([q("orientation_registrations","status=eq.received"),q("password_requests","status=eq.pending"),q("bill_payments","status=eq.under_review"),q("support_requests","status=eq.received"),q("student_problems","status=eq.received"),q("addon_requests","status=eq.requested")]);
+$("#pn").innerHTML=`<div class="st">${[["New registrations",a,"reg"],["Password requests",b,"pw"],["Payments to verify",c,"pay"],["New appointments",d,"ap"],["Help requests",e,"pb"],["Add-on requests",f,"adr"]].map(x=>`<div class="card"><b>${x[1]}</b>${x[0]}<br><button data-go="${x[2]}">Open</button></div>`).join("")}</div>`;$("#pn").onclick=e=>e.target.dataset.go&&tab(e.target.dataset.go)}
+let regList=[],regFilter="all",regSearch="";
+function showAdminPassModal(x){
+  let d=document.getElementById("passModal");
+  if(!d){d=document.createElement("dialog");d.id="passModal";d.className="pass-modal";document.body.appendChild(d)}
+  const oDate=x.orientation_date?new Date(x.orientation_date+"T00:00:00").toLocaleDateString("en-US",{weekday:'long',year:'numeric',month:'long',day:'numeric'}):"—";
+  const clPhone=String(x.student_phone||"").replace(/\D/g,"");
+  d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="margin:0">Official Orientation Pass</h3><button type="button" style="border:0;background:none;font-size:1.3rem;cursor:pointer" onclick="this.closest('dialog').close()">✕</button></div>
+  <div class="invite-pass"><div class="invite-pass-header"><div><span class="brand-tag">Eduverse Excellence · Savar</span><h3 style="margin:4px 0 0;color:#fff">Admit & Orientation Pass</h3></div><div class="invite-reg-badge"><small>Pass / Reg No.</small><b>${esc(x.registration_number||x.id)}</b></div></div>
+  <div class="invite-pass-body">
+  <div class="invite-badge-row"><span class="badge-pill badge-${esc(x.status||'received')}">${esc(x.status||'received')}</span><span class="badge-tag">${esc(x.class_label)}</span>${x.shift?`<span class="badge-tag">${esc(x.shift)}</span>`:""}</div>
+  <div class="invite-grid">
+    <div class="invite-item"><label>Student Name</label><div>${esc(x.student_name)}</div></div>
+    <div class="invite-item"><label>School</label><div>${esc(x.school)}</div></div>
+    <div class="invite-item"><label>Orientation Date</label><div style="color:var(--pri);font-weight:700">📅 ${esc(oDate)}</div></div>
+    <div class="invite-item"><label>Email</label><div>${esc(x.email||"—")}</div></div>
+    <div class="invite-item"><label>Student Phone</label><div><a href="tel:${esc(x.student_phone)}">${esc(x.student_phone)}</a></div></div>
+    <div class="invite-item"><label>Guardian Phone</label><div><a href="tel:${esc(x.guardian_phone)}">${esc(x.guardian_phone)}</a></div></div>
+  </div>
+  ${x.heard_from?`<p style="font-size:.85rem;color:var(--mut);margin:6px 0"><b>Heard via:</b> ${esc(x.heard_from)}${x.heard_other?` (${esc(x.heard_other)})`:""}</p>`:""}
+  ${x.admin_notes?`<p style="font-size:.85rem;color:var(--mut);margin:6px 0"><b>Admin Notes:</b> ${esc(x.admin_notes)}</p>`:""}
+  <div class="invite-actions">
+    <button type="button" class="p" onclick="window.print()">🖨️ Print Pass</button>
+    ${clPhone?`<a class="btn-top" href="https://wa.me/88${clPhone}?text=${encodeURIComponent('Assalamu Alaikum '+x.student_name+', greetings from Eduverse Excellence. Your orientation registration ('+(x.registration_number||x.id)+') is confirmed for '+oDate+'.')}" target="_blank" rel="noopener">💬 WhatsApp Student</a>`:""}
+    <button type="button" onclick="this.closest('dialog').close()">Close</button>
+  </div></div></div>`;
+  d.showModal?d.showModal():d.setAttribute("open","");
+}
+async function reg(){
+  const r=await api("orientation_registrations?select=*&order=created_at.desc");
+  regList=r||[];
+  renderRegTable();
+  bindRegEvents();
+}
+function bindRegEvents(){
+  $("#pn").onchange=async e=>{
+    const fs=e.target.dataset.fastStatus;
+    if(fs){
+      const st=e.target.value;
+      try{await api("orientation_registrations?id=eq."+fs,{m:"PATCH",b:{status:st,updated_at:new Date().toISOString()},pr:"return=minimal"});const row=regList.find(x=>x.id===fs);if(row)row.status=st;renderRegTable()}catch(x){alert(x.message)}
+    }
+  };
+  $("#pn").onclick=async e=>{
+    const rf=e.target.dataset.rf;
+    if(rf){regFilter=rf;renderRegTable();return}
+    const vp=e.target.dataset.viewPass;
+    if(vp){const row=regList.find(x=>x.id===vp);if(row)showAdminPassModal(row);return}
+    if(e.target.id==="csv"){const k=["registration_number","created_at","student_name","student_phone","guardian_phone","email","orientation_date","class_label","school","shift","heard_from","heard_other","status","admin_notes"];const c=[k.join(",")].concat(regList.map(x=>k.map(f=>'"'+String(x[f]??"").replace(/"/g,'""')+'"').join(","))).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/csv"}));a.download="registrations.csv";a.click();return}
+    const tr=e.target.closest("tr[data-reg]");if(!tr)return;const id=tr.dataset.reg;
+    if(e.target.hasAttribute("data-delete-booking")){if(!confirm("Delete this orientation booking?"))return;try{await api("orientation_registrations?id=eq."+id,{m:"DELETE",pr:"return=minimal"});regList=regList.filter(x=>x.id!==id);renderRegTable()}catch(x){tr.querySelector("[data-msg]").textContent=x.message}return}
+    if(e.target.hasAttribute("data-save-booking")){
+      const b={};tr.querySelectorAll("[data-f]").forEach(i=>b[i.dataset.f]=i.value.trim()||null);
+      b.updated_at=new Date().toISOString();
+      const msg=tr.querySelector("[data-msg]");
+      try{
+        await api("orientation_registrations?id=eq."+id,{m:"PATCH",b,pr:"return=minimal"});
+        const row=regList.find(x=>x.id===id);
+        if(row)Object.assign(row,b);
+        msg.className="ok";
+        msg.textContent="Saved ✓";
+        setTimeout(renderRegTable,1000);
+      }catch(x){
+        msg.className="bad";
+        msg.textContent=x.message.slice(0,160);
+      }
+    }
+  };
+}
+function renderRegTable(){
+  const r=regList;
+  const ST=["received","contacted","confirmed","attended","cancelled"];
+  const fields=[["student_name","Student name"],["student_phone","Student phone"],["guardian_phone","Parent / guardian phone"],["email","Email"],["class_label","Class"],["school","School"],["shift","Preferred shift"],["heard_from","Heard from"],["heard_other","Other source"],["orientation_date","Orientation date","date"],["status","Status"],["admin_notes","Admin notes","textarea"]];
+  const input=(x,f)=>f[2]==="textarea"?`<textarea data-f="${f[0]}" rows="2">${esc(x[f[0]]||"")}</textarea>`:f[0]==="status"?sel(ST,x.status,`data-f="${f[0]}"`):`<input data-f="${f[0]}" ${f[2]==="date"?'type="date"':""} value="${esc(x[f[0]]||"")}">`;
+  const counts={all:r.length,received:0,contacted:0,confirmed:0,attended:0,cancelled:0};
+  r.forEach(x=>{if(counts[x.status]!==undefined)counts[x.status]++});
+  const q=regSearch.toLowerCase().trim();
+  const filtered=r.filter(x=>{
+    if(regFilter!=="all"&&x.status!==regFilter)return false;
+    if(q){const h=(x.registration_number+" "+x.student_name+" "+x.student_phone+" "+x.guardian_phone+" "+x.email+" "+x.class_label+" "+x.school).toLowerCase();if(!h.includes(q))return false}
+    return true;
+  });
+  $("#pn").innerHTML=`<div class="tb-bar"><div class="filter-group"><button class="filter-btn ${regFilter==='all'?'active':''}" data-rf="all">All (${counts.all})</button><button class="filter-btn ${regFilter==='received'?'active':''}" data-rf="received">Received (${counts.received})</button><button class="filter-btn ${regFilter==='contacted'?'active':''}" data-rf="contacted">Contacted (${counts.contacted})</button><button class="filter-btn ${regFilter==='confirmed'?'active':''}" data-rf="confirmed">Confirmed (${counts.confirmed})</button><button class="filter-btn ${regFilter==='attended'?'active':''}" data-rf="attended">Attended (${counts.attended})</button><button class="filter-btn ${regFilter==='cancelled'?'active':''}" data-rf="cancelled">Cancelled (${counts.cancelled})</button></div><div style="display:flex;gap:8px;align-items:center"><input id="regSearchInput" placeholder="Search name, phone, school…" value="${esc(regSearch)}" style="width:200px;padding:6px 10px;font-size:.85rem"><button id="csv" class="p" style="padding:6px 12px;font-size:.85rem">Export CSV</button></div></div>`+card(`<table><tr><th>Registration</th><th>Student</th><th>Contact</th><th>Orientation</th><th>Status</th><th>Actions</th></tr>${filtered.map(x=>`<tr data-reg="${x.id}"><td><b>${esc(x.registration_number||x.id)}</b><br><small>${when(x.created_at)}</small></td><td><b>${esc(x.student_name)}</b><br><small>${esc(x.email||"—")}</small></td><td><a href="tel:${esc(x.student_phone)}">📞 ${esc(x.student_phone)}</a><br><small>Guardian: <a href="tel:${esc(x.guardian_phone||"")}">${esc(x.guardian_phone||"—")}</a></small></td><td>📅 ${esc(x.orientation_date||"—")}<br><small>${esc(x.class_label)} · ${esc(x.school)}</small></td><td><span class="badge-pill badge-${esc(x.status||'received')}">${esc(x.status||'received')}</span><br><select data-fast-status="${x.id}" style="margin-top:4px;font-size:.78rem;padding:2px 4px">${ST.map(s=>`<option value="${s}" ${s===x.status?'selected':''}>${s}</option>`).join("")}</select></td><td><div style="display:flex;flex-direction:column;gap:4px"><button class="p" data-view-pass="${x.id}" style="padding:4px 10px;font-size:.8rem">👁️ Invite Pass</button><details><summary style="font-size:.8rem">Edit / Notes</summary><div class="g" style="min-width:320px;margin-top:8px">${fields.map(f=>`<div><label>${f[1]}</label>${input(x,f)}</div>`).join("")}</div><p style="margin-top:8px"><button class="p" data-save-booking>Save</button> <button data-delete-booking>Delete</button> <span class="ok" data-msg></span></p></details></div></td></tr>`).join("")||"<tr><td colspan='6'>No registrations found.</td></tr>"}</table>`);
+  const si=$("#regSearchInput");if(si){si.oninput=e=>{regSearch=e.target.value;renderRegTable();const n=$("#regSearchInput");n&&n.focus()}}
+}
+
+async function stu(){const[r,as,cs]=await Promise.all([api("profiles?select=id,username,full_name,must_change_password&role=eq.student&order=created_at.desc"),api("student_assignments?select=*"),api("courses?select=slug,name_en&order=sort")]);const am=Object.fromEntries(as.map(a=>[a.user_id,a]));
+$("#pn").innerHTML=`<div class="card"><h3>Create student account</h3><div class="g"><div><label>Username (3–30 letters or numbers)</label><input id="nu"></div><div><label>Student name</label><input id="nf"></div></div><p><button class="p" id="mk">Create account</button></p><small>Create it after the payment is verified. A temporary password is generated and the student must change it at first login.</small></div><div id="res"></div>`+(r.map(x=>{const a=am[x.id]||{};return`<div class="card" data-u="${x.id}"><b>${esc(x.username)}</b> · ${esc(x.full_name||"")} <small>${x.must_change_password?"temporary password":"password set by student"}</small><div class="g" style="margin-top:8px"><div><label>Main course (assigned by you)</label><select data-f="course_slug"><option value="">— not assigned —</option>${cs.map(c=>`<option value="${esc(c.slug)}" ${c.slug===a.course_slug?"selected":""}>${esc(c.name_en)}</option>`).join("")}</select></div><div><label>Class</label><input data-f="class_label" value="${esc(a.class_label||"")}" placeholder="Class 9"></div><div><label>Shift</label><input data-f="shift" value="${esc(a.shift||"")}" placeholder="Morning"></div></div><p><button class="p sv">Save assignment</button> <button class="rp" data-n="${esc(x.username)}">Reset password</button> <span class="ok"></span></p></div>`}).join("")||"<p>No students yet.</p>");
+$("#mk").onclick=async()=>{try{$("#res").innerHTML=box(await call({action:"create_student",username:$("#nu").value,full_name:$("#nf").value}))}catch(x){$("#res").innerHTML=`<p class="bad">${esc(x.message)}</p>`}};
+$("#pn").onclick=async e=>{const c=e.target.closest(".card[data-u]");if(!c)return;if(e.target.classList.contains("sv")){const g=f=>c.querySelector(`[data-f=${f}]`).value.trim(),o=c.querySelector(".ok");if(!g("course_slug")||!g("class_label")){o.textContent="Choose a course and class";return}await api("student_assignments?on_conflict=user_id",{m:"POST",pr:"resolution=merge-duplicates,return=minimal",b:[{user_id:c.dataset.u,course_slug:g("course_slug"),class_label:g("class_label"),shift:g("shift")||null,updated_at:new Date().toISOString()}]});o.textContent="Saved ✓"}
+if(e.target.classList.contains("rp"))try{$("#res").innerHTML=box(await call({action:"reset_password",username:e.target.dataset.n}))}catch(x){$("#res").innerHTML=`<p class="bad">${esc(x.message)}</p>`}}}
+async function pw(){const r=await api("password_requests?select=*&order=created_at.desc");$("#pn").innerHTML=`<div id="res"></div>`+card(`<table><tr><th>When</th><th>Username</th><th>Phone</th><th>Status</th><th></th></tr>${r.map(x=>`<tr><td>${when(x.created_at)}</td><td>${esc(x.username)}</td><td>${esc(x.phone||"")}</td><td>${sel(["pending","sent","rejected"],x.status,`data-p="${x.id}"`)}</td><td><button data-u="${esc(x.username)}">Set temporary password</button></td></tr>`).join("")||"<tr><td>No requests.</td></tr>"}</table>`);
+$("#pn").onchange=e=>e.target.dataset.p&&pt("password_requests",e.target.dataset.p,{status:e.target.value});
+$("#pn").onclick=async e=>{const u=e.target.dataset.u;if(!u)return;try{$("#res").innerHTML=box(await call({action:"reset_password",username:u}))}catch(x){$("#res").innerHTML=`<p class="bad">${esc(x.message)}</p>`}}}
+const TOP={academics:"Academics",personal_care:"Personal care",finance:"Finance"};
+async function ap(){const[r,p]=await Promise.all([api("support_requests?select=*&order=created_at.desc"),pf()]);$("#pn").innerHTML=card(`<table><tr><th>When</th><th>Student</th><th>Topic · problem</th><th>Contact</th><th>Status</th><th>Notes</th></tr>${r.map(x=>`<tr><td>${when(x.created_at)}</td><td>${esc((p[x.user_id]||{}).username)}</td><td><b>${esc(TOP[x.topic]||x.topic||"")}</b><br>${esc(x.reason)}<br><small>Preferred time: ${esc(x.availability||"")}</small></td><td>${x.contact_phone?`<a href="tel:${esc(x.contact_phone)}">${esc(x.contact_phone)}</a><br>`:""}${x.contact_email?`<a href="mailto:${esc(x.contact_email)}">${esc(x.contact_email)}</a>`:""}</td><td>${sel(["received","contacted","closed"],x.status,`data-i="${x.id}"`)}</td><td><textarea data-n="${x.id}" rows="2">${esc(x.admin_notes||"")}</textarea></td></tr>`).join("")||"<tr><td>No appointment requests.</td></tr>"}</table>`);
+$("#pn").onchange=e=>{const t=e.target;if(t.dataset.i)pt("support_requests",t.dataset.i,{status:t.value});if(t.dataset.n)pt("support_requests",t.dataset.n,{admin_notes:t.value})}}
+async function adr(){const[r,a,p]=await Promise.all([api("addon_requests?select=*&order=created_at.desc"),api("addons?select=id,name_en,fee"),pf()]);const am=Object.fromEntries(a.map(x=>[x.id,x]));$("#pn").innerHTML=card(`<table><tr><th>When</th><th>Student</th><th>Add-on</th><th>Status</th></tr>${r.map(x=>`<tr><td>${when(x.created_at)}</td><td>${esc((p[x.user_id]||{}).username)}</td><td>${esc((am[x.addon_id]||{}).name_en)} · ৳${esc((am[x.addon_id]||{}).fee??"")}</td><td>${sel(["requested","approved","declined"],x.status,`data-i="${x.id}"`)}</td></tr>`).join("")||"<tr><td>No requests.</td></tr>"}</table>`);$("#pn").onchange=e=>e.target.dataset.i&&pt("addon_requests",e.target.dataset.i,{status:e.target.value})}
+async function pb(){const[r,p]=await Promise.all([api("student_problems?select=*&order=created_at.desc"),pf()]);$("#pn").innerHTML=r.map(x=>`<div class="card" data-i="${x.id}"><small>${when(x.created_at)} · ${esc((p[x.user_id]||{}).username)} · ${esc(x.course_slug)}</small><p><b>${esc(x.subject)}</b><br>${esc(x.problem)}</p><label>Solution to send back</label><textarea rows="3" data-s>${esc(x.solution||"")}</textarea><p>${sel(["received","in_review","answered"],x.status,"data-st")} <button class="p sv">Save & send to student</button> <span class="ok"></span></p></div>`).join("")||"<p>No help requests yet.</p>";
+$("#pn").onclick=async e=>{if(!e.target.classList.contains("sv"))return;const c=e.target.closest(".card"),s=c.querySelector("[data-s]").value.trim();let st=c.querySelector("[data-st]").value;if(s&&st!=="in_review")st="answered";await pt("student_problems",c.dataset.i,{solution:s||null,status:st,updated_at:new Date().toISOString()});c.querySelector(".ok").textContent="Saved ✓"}}
+async function pay(){const[p,b,pm]=await Promise.all([api("bill_payments?select=*&order=created_at.desc"),api("monthly_bills?select=id,month_label,amount"),pf()]);const bm=Object.fromEntries(b.map(x=>[x.id,x]));
+$("#pn").innerHTML=card(`<table><tr><th>When</th><th>Student</th><th>Bill</th><th>Method</th><th>Sender · Transaction ID</th><th>Status</th><th></th></tr>${p.map(x=>{const bl=bm[x.bill_id]||{};return`<tr><td>${when(x.created_at)}</td><td>${esc((pm[x.user_id]||{}).username)}</td><td>${esc(bl.month_label)} · ৳${esc(bl.amount)}</td><td>${esc(x.method)}</td><td>${esc(x.sender_number||"")}<br>${esc(x.transaction_id||"")}</td><td>${esc(x.status)}</td><td>${x.status==="under_review"?`<button class="p" data-a="ok" data-i="${x.id}" data-b="${x.bill_id}">Verify</button> <button data-a="no" data-i="${x.id}" data-b="${x.bill_id}">Reject</button>`:""}</td></tr>`}).join("")||"<tr><td>No payments yet.</td></tr>"}</table>`);
+$("#pn").onclick=async e=>{const d=e.target.dataset;if(!d.a)return;await pt("bill_payments",d.i,{status:d.a==="ok"?"confirmed":"rejected"});await pt("monthly_bills",d.b,{status:d.a==="ok"?"confirmed":"due"});pay()}}
+async function bil(){const[cs,bl,pm]=await Promise.all([api("courses?select=slug,name_en,course_fee&order=sort"),api("monthly_bills?select=*&order=due_date.desc&limit=300"),pf()]);
+$("#pn").innerHTML=`<div class="card"><h3>Create a month’s bill for a whole course</h3><div class="g"><div><label>Course</label><select id="bc">${cs.map(c=>`<option value="${esc(c.slug)}" data-f="${c.course_fee??""}">${esc(c.name_en)}</option>`).join("")}</select></div><div><label>Month (e.g. June 2027)</label><input id="bm"></div><div><label>Due date</label><input id="bd" type="date"></div><div><label>Course fee ৳</label><input id="bf" type="number"></div><div><label>Status</label>${sel(["upcoming","due"],"due",'id="bs"')}</div></div><p><button class="p" id="bk">Create for all assigned students</button> <span id="bo" class="ok"></span></p><small>It appears for every student assigned to that course. “Upcoming” lets students pay early. Students who already have that month are skipped. Exam fees are added automatically when students register for an exam.</small></div>`+card(`<table><tr><th>Student</th><th>Course</th><th>Month</th><th>Amount ৳</th><th>Due</th><th>Status</th></tr>${bl.map(x=>`<tr><td>${esc((pm[x.user_id]||{}).username)}</td><td>${esc(x.course_slug)}</td><td>${esc(x.month_label)}</td><td><input type="number" data-a="${x.id}" value="${x.amount}" style="width:100px"></td><td><input type="date" data-d="${x.id}" value="${x.due_date||""}"></td><td>${sel(["upcoming","due","under_review","confirmed","overdue"],x.status,`data-s="${x.id}"`)}</td></tr>`).join("")||"<tr><td>No bills yet.</td></tr>"}</table>`);
+const fe=()=>{$("#bf").value=$("#bc").selectedOptions[0].dataset.f};fe();$("#bc").onchange=fe;
+$("#bk").onclick=async()=>{const c=$("#bc").value,m=$("#bm").value.trim(),d=$("#bd").value,f=+$("#bf").value;if(!m||!d||!(f>=0)){$("#bo").textContent="Fill month, due date and fee";return}
+const[as,ex]=await Promise.all([api("student_assignments?select=user_id&course_slug=eq."+encodeURIComponent(c)),api("monthly_bills?select=user_id&course_slug=eq."+encodeURIComponent(c)+"&month_label=eq."+encodeURIComponent(m))]);const have=new Set(ex.map(x=>x.user_id)),rows=as.filter(a=>!have.has(a.user_id)).map(a=>({user_id:a.user_id,course_slug:c,month_label:m,amount:f,course_fee:f,exam_fee:0,due_date:d,status:$("#bs").value}));
+if(rows.length)await api("monthly_bills",{m:"POST",b:rows,pr:"return=minimal"});$("#bo").textContent=rows.length+" bill(s) created"+(have.size?`, ${have.size} skipped`:"");setTimeout(bil,1200)};
+$("#pn").onchange=e=>{const d=e.target.dataset;if(d.a)pt("monthly_bills",d.a,{amount:+e.target.value});if(d.d)pt("monthly_bills",d.d,{due_date:e.target.value||null});if(d.s)pt("monthly_bills",d.s,{status:e.target.value})}}
+const EF=[["course_slug","Course code (e.g. science)"],["title_en","Title (English)"],["title_bn","Title (বাংলা)"],["syllabus_en","Syllabus (English)"],["syllabus_bn","Syllabus (বাংলা)"],["exam_at","Exam date & time (YYYY-MM-DD HH:MM)","d"],["registration_deadline","Registration deadline (YYYY-MM-DD HH:MM)","d"],["paper_fee","Paper / participation fee ৳","n"],["published","Published","c"]];
+async function ex(){await ed("exam_events",EF,{course_slug:"science",title_en:"New exam",paper_fee:0,published:false},"created_at.desc");const[ev,rg,pm]=await Promise.all([api("exam_events?select=id,title_en,paper_fee"),api("exam_registrations?select=*"),pf()]);
+$("#pn").insertAdjacentHTML("beforeend",`<div class="card"><h3>Exam rosters (only registered students)</h3>${ev.map(e=>{const rs=rg.filter(r=>r.event_id===e.id);return`<p><b>${esc(e.title_en)}</b> · ${rs.length} registered · paper fees ৳${rs.length*(+e.paper_fee||0)}<br><small>${rs.map(r=>esc((pm[r.user_id]||{}).username)).join(", ")||"nobody yet"}</small></p>`}).join("")||"<p>No exams.</p>"}</div>`)}
+async function txt(){const db=await api("site_content?select=*");const m=Object.fromEntries(db.map(x=>[x.key,x]));const H=s=>{let h=5381;for(const c of s)h=(h*33^c.codePointAt(0))>>>0;return"h"+h.toString(36)};
+$("#pn").innerHTML='<p>Collecting every text on the website…</p><iframe id="cf" src="index.html?raw=1" style="position:absolute;left:-9999px;width:1200px;height:800px"></iframe>';
+const f=$("#cf");await new Promise(r=>{let n=0;const i=setInterval(()=>{if((f.contentWindow&&f.contentWindow.__ready)||++n>60){clearInterval(i);r()}},250)});
+const d=f.contentDocument,seen={},rows=[];d.querySelectorAll(".e").forEach(e=>{const b=e.nextElementSibling;if(e.closest("#tkc,[data-db]")||!b||!b.classList.contains("b")||e.children.length||b.children.length)return;const k=H(e.textContent.trim());if(seen[k])return;seen[k]=1;const sec=e.closest("section,header,footer,dialog,#intro,.mbar,aside");rows.push({k,sec:sec?(sec.id||sec.tagName.toLowerCase()):"page",en:m[k]?m[k].en:e.textContent.trim(),bn:m[k]?m[k].bn:b.textContent.trim(),ov:!!m[k]})});
+$("#pn").innerHTML=`<div class="card"><input id="q" placeholder="Search text… (English or বাংলা)"><small>${rows.length} texts. Edit any English or বাংলা box; it saves when you click away. “Reset” restores the original. Courses, add-ons, teachers, notices and routine are edited in their own tabs; hero badges in Settings.</small></div><div id="rw">${rows.map(r=>`<div class="card" data-k="${r.k}" data-s="${esc((r.en+r.bn+r.sec).toLowerCase())}"><small>${esc(r.sec)} ${r.ov?'<span class="ok">· edited</span>':""}</small><div class="g"><div><label>English</label><textarea rows="2">${esc(r.en)}</textarea></div><div><label>বাংলা</label><textarea rows="2">${esc(r.bn)}</textarea></div></div><button class="rs" ${r.ov?"":"hidden"}>Reset</button></div>`).join("")}</div>`;
+$("#q").oninput=e=>document.querySelectorAll("#rw .card").forEach(c=>c.hidden=!c.dataset.s.includes(e.target.value.toLowerCase()));
+$("#pn").onchange=async e=>{const c=e.target.closest(".card[data-k]");if(!c)return;const t=c.querySelectorAll("textarea");await api("site_content?on_conflict=key",{m:"POST",pr:"resolution=merge-duplicates,return=minimal",b:[{key:c.dataset.k,en:t[0].value,bn:t[1].value,updated_at:new Date().toISOString()}]});c.querySelector(".rs").hidden=false};
+$("#pn").onclick=async e=>{if(!e.target.classList.contains("rs"))return;const c=e.target.closest(".card");await api("site_content?key=eq."+c.dataset.k,{m:"DELETE",pr:"return=minimal"});txt()}}
+const SF=[["contact","phone","Phone number"],["contact","address_en","Address (English)"],["contact","address_bn","Address (বাংলা)"],["contact","map_url","Google Maps link (paste the share or embed link)"],["contact","landmarks_en","Landmarks & directions (English)"],["contact","whatsapp","WhatsApp number (digits with country code, e.g. 8801XXXXXXXXX)"],["contact","facebook","Facebook page link"],["contact","youtube","YouTube channel link"],["contact","landmarks_bn","Landmarks & directions (বাংলা)"],["media","video_url","“Why Eduverse” video link (YouTube, Vimeo or .mp4)"],["media","howto_url","“How to Enroll” video link"],["media","portal_url","Student portal “how to use” video link"],["about","video_url","About page video link"],["about","dirs_url","About page directions video link"],["about","show_dirs","Show the directions video on the About page","c"],
+["badge1","en","Hero badge 1 · text (English)"],["badge1","bn","Hero badge 1 · text (বাংলা)"],["badge1","link","Hero badge 1 · goes to (#orient, #classes, #courses, #why, #howto or a full https link)"],["badge2","en","Hero badge 2 · text (English)"],["badge2","bn","Hero badge 2 · text (বাংলা)"],["badge2","link","Hero badge 2 · goes to"],["badge3","en","Hero badge 3 · text (English)"],["badge3","bn","Hero badge 3 · text (বাংলা)"],["badge3","link","Hero badge 3 · goes to"],
+["ticker","en","Ticker text (English)"],["ticker","bn","Ticker text (বাংলা)"],["ticker","from","Show ticker from (YYYY-MM-DD, optional)"],["ticker","to","Show ticker until (YYYY-MM-DD, optional)"],["ticker","on","Show ticker","c"],["ticker","paused","Pause ticker","c"],
+["orientation","name","Orientation session name"],["orientation","start","Countdown target (YYYY-MM-DD HH:MM, optional)"],["stat1","value","Number 1 (e.g. 500+) — only real numbers"],["stat1","en","Number 1 label (English)"],["stat1","bn","Number 1 label (বাংলা)"],["stat2","value","Number 2"],["stat2","en","Number 2 label (English)"],["stat2","bn","Number 2 label (বাংলা)"],["stat3","value","Number 3"],["stat3","en","Number 3 label (English)"],["stat3","bn","Number 3 label (বাংলা)"],["stat4","value","Number 4"],["stat4","en","Number 4 label (English)"],["stat4","bn","Number 4 label (বাংলা)"],["orientation","date","Fixed orientation date (set here)","date"],["orientation","time","Time"],["orientation","place","Place"],["orientation","gift","Welcome gift (shown on the site)"],["orientation","open","Registration open","c"],["payments","methods","Enabled payment methods (comma separated, e.g. bKash, Nagad, Rocket, Bank, Card)"],["payments","instructions","Payment instructions & account numbers (shown to students)"]];
+async function set(){const r=await api("settings?select=*"),v={};r.forEach(x=>v[x.key]=x.value||{});const on=f=>(v[f[0]]||{})[f[1]];
+$("#pn").innerHTML=`<div class="card"><div class="g">${SF.map(f=>`<div><label>${f[2]}</label>${f[3]==="c"?`<input type="checkbox" style="width:auto" data-a="${f[0]}.${f[1]}" ${on(f)!==false&&on(f)?"checked":""}>`:`<input type="${f[3]||"text"}" data-a="${f[0]}.${f[1]}" value="${esc(on(f)||"")}">`}</div>`).join("")}</div><p><button class="p" id="sv">Save settings</button> <span id="ms" class="ok"></span></p><small>The three hero badges swap places every 2 seconds. Leave the address, map and video empty to keep those sections hidden on the public site.</small></div>`;
+document.querySelectorAll('input[data-a$="_url"]:not([data-a="contact.map_url"])').forEach(i=>{const f=document.createElement("input");f.type="file";f.accept="video/*,image/*";f.onchange=async()=>{try{$("#ms").textContent="Uploading…";i.value=await EV.upload(f.files[0]);$("#ms").textContent="Uploaded. Press Save settings."}catch(x){$("#ms").textContent=x.message.slice(0,120)}};i.after(f)});
+$("#sv").onclick=async()=>{const o={};document.querySelectorAll("[data-a]").forEach(i=>{const[a,b]=i.dataset.a.split(".");(o[a]=o[a]||{})[b]=i.type==="checkbox"?i.checked:i.value.trim()});await api("settings?on_conflict=key",{m:"POST",pr:"resolution=merge-duplicates,return=minimal",b:Object.keys(o).map(k=>({key:k,value:Object.assign({},v[k]||{},o[k]),updated_at:new Date().toISOString()}))});$("#ms").textContent="Saved ✓"}}
+async function up(f){const p="brand-"+Date.now()+"-"+f.name.replace(/[^\w.]/g,"_");const r=await fetch(SB+"/storage/v1/object/site-media/"+p,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+S.access_token,"Content-Type":f.type||"application/octet-stream"},body:f});if(!r.ok)throw new Error(await r.text());return SB+"/storage/v1/object/public/site-media/"+p}
+async function look(){const[br,th,sc]=await Promise.all([getSet("branding"),getSet("theme"),getSet("sections")]);const ids=[["classes","Classes"],["courses","Courses"],["why","Why Eduverse"],["approach","Teaching approach"],["teachers","Teachers"],["routine","Routine"],["notices","Notices"],["howto","How to Enroll"],["orient","Free orientation form"],["location","Location"]];
+let ord=(sc.order||[]).filter(x=>ids.some(i=>i[0]===x));ids.forEach(i=>{if(!ord.includes(i[0]))ord.push(i[0])});const hid=new Set(sc.hidden||[]);
+const rl=()=>$("#sl").innerHTML=ord.map((k,i)=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 0"><button data-m="${i}:-1">↑</button><button data-m="${i}:1">↓</button><label style="flex:1;margin:0;color:inherit"><input type="checkbox" style="width:auto" data-h="${k}" ${hid.has(k)?"checked":""}> hide · <b>${ids.find(x=>x[0]===k)[1]}</b></label></div>`).join("");
+$("#pn").innerHTML=`<div class="card"><h3>Logo & icon</h3>${br.logo?`<img src="${esc(br.logo)}" alt="" style="height:80px;border-radius:12px">`:"<small>Using the built-in Eduverse logo.</small>"}<div class="g" style="margin-top:10px"><div><label>New logo (PNG, SVG or JPG)</label><input type="file" id="fl" accept="image/*"></div><div><label>Browser icon (optional)</label><input type="file" id="ff" accept="image/*"></div></div><p><button class="p" id="sb">Upload & save</button> <button id="rb">Use built-in logo</button> <span id="mb" class="ok"></span></p><small>The logo replaces the one in the header, loading screen and first screen. The rising star stays on the first screen.</small></div>
+<div class="card"><h3>Colours</h3><div class="g"><div><label>Accent colour</label><input type="color" id="c1" value="${th.accent||"#2347d5"}"></div><div><label>Highlight (gold)</label><input type="color" id="c2" value="${th.gold||"#f5b041"}"></div></div><p><button class="p" id="sc">Save colours</button> <button id="rc">Reset</button> <span id="mc" class="ok"></span></p></div>
+<div class="card"><h3>Sections: order and visibility</h3><div id="sl"></div><p><button class="p" id="ss">Save sections</button> <span id="ms" class="ok"></span></p></div>`;rl();
+$("#sl").onclick=e=>{const m=e.target.dataset.m;if(!m)return;const[i,d]=m.split(":").map(Number),j=i+d;if(j<0||j>=ord.length)return;[ord[i],ord[j]]=[ord[j],ord[i]];rl()};$("#sl").onchange=e=>{const k=e.target.dataset.h;if(k)e.target.checked?hid.add(k):hid.delete(k)};
+$("#ss").onclick=async()=>{await saveSet("sections",{order:ord,hidden:[...hid]});$("#ms").textContent="Saved ✓"};
+$("#sc").onclick=async()=>{await saveSet("theme",{accent:$("#c1").value,gold:$("#c2").value});$("#mc").textContent="Saved ✓"};$("#rc").onclick=async()=>{await saveSet("theme",{});look()};
+$("#sb").onclick=async()=>{try{const o=Object.assign({},br);if($("#fl").files[0]){if(br.logo&&br.logo.includes("/site-media/"))await EV.deleteFile(br.logo);o.logo=await up($("#fl").files[0])}if($("#ff").files[0]){if(br.favicon&&br.favicon.includes("/site-media/"))await EV.deleteFile(br.favicon);o.favicon=await up($("#ff").files[0])}await saveSet("branding",o);look()}catch(x){$("#mb").className="bad";$("#mb").textContent=x.message}};$("#rb").onclick=async()=>{try{if(br.logo&&br.logo.includes("/site-media/"))await EV.deleteFile(br.logo);if(br.favicon&&br.favicon.includes("/site-media/"))await EV.deleteFile(br.favicon)}catch(x){}await saveSet("branding",{});look()}}
+const{courses:CF,addons:AF,offers:OF,teachers:TF,notices:NF,routine:RF,learning_items:LF,subjects:SJF}=EV.F;
+async function ed(tb,F,def,ord="sort"){await EV.loadOpts();const r=await api(tb+"?select=*&order="+ord);$("#pn").innerHTML=`<p><button class="p" id="nw">+ Add new</button> <small>Fees left empty show “Set by the centre”. There is no admission fee.</small></p>`+r.map(x=>`<div class="card" data-id="${x.id}"><div class="g">${F.map(f=>EV.fh(f,x)).join("")}</div><p><button class="p sv">Save</button> <button class="dl">Delete</button> <span class="ok"></span></p></div>`).join("");
+$("#nw").onclick=async()=>{await api(tb,{m:"POST",b:EV.prep(tb,Object.assign({},def)),pr:"return=minimal"});ed(tb,F,def,ord)};
+$("#pn").onchange=async e=>{const u=e.target.dataset.up;if(!u)return;const c=e.target.closest(".card"),o=c.querySelector(".ok");try{o.textContent="Uploading…";c.querySelector(`[data-f="${u}"]`).value=await EV.upload(e.target.files[0]);o.textContent="Uploaded. Press Save."}catch(x){o.className="bad";o.textContent=x.message.slice(0,120)}};
+$("#pn").onclick=async e=>{const c=e.target.closest(".card[data-id]");if(!c)return;if(e.target.classList.contains("dl")&&confirm("Delete this item?")){const row=r.find(x=>String(x.id)===String(c.dataset.id));if(row){const f=row.photo_url||row.image_url||row.url;if(f&&f.includes("/site-media/"))try{await EV.deleteFile(f)}catch(x){}}await api(tb+"?id=eq."+c.dataset.id,{m:"DELETE",pr:"return=minimal"});ed(tb,F,def,ord)}
+if(e.target.classList.contains("sv")){const o=c.querySelector(".ok");try{await api(tb+"?id=eq."+c.dataset.id,{m:"PATCH",b:EV.prep(tb,EV.rd(c,F)),pr:"return=minimal"});o.className="ok";o.textContent="Saved ✓"}catch(x){o.className="bad";o.textContent=x.message.slice(0,140)}}}}
+const fmtBytes=(b,dec=1)=>{if(b==null||isNaN(b)||b<=0)return"0 B";const k=1024,dm=dec<0?0:dec,sizes=["B","KB","MB","GB","TB"],i=Math.floor(Math.log(b)/Math.log(k));return parseFloat((b/Math.pow(k,i)).toFixed(dm))+" "+sizes[i]};
+async function stg(){
+  $("#pn").innerHTML='<p>Loading storage status from Supabase…</p>';
+  const stats=await EV.getStorageStats("site-media")||{total_bytes:0,quota_bytes:1073741824,available_bytes:1073741824,used_percent:0,file_count:0,files:[]};
+  const files=stats.files||[];let fileSearch="";
+  const renderFiles=()=>{
+    const q=fileSearch.toLowerCase().trim();
+    const filtered=files.filter(f=>!q||f.name.toLowerCase().includes(q));
+    const tb=$("#stg-file-table-wrap");if(!tb)return;
+    tb.innerHTML=`<table><thead><tr><th>Preview</th><th>File Name</th><th>Size</th><th>Uploaded</th><th>Actions</th></tr></thead><tbody>${filtered.map(f=>{
+      const fullUrl=EV.SB+"/storage/v1/object/public/site-media/"+f.name;
+      const isImg=/\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(f.name),isPdf=/\.pdf(\?|$)/i.test(f.name),isVid=/\.(mp4|webm|mov)(\?|$)/i.test(f.name);
+      return`<tr>
+        <td style="width:52px">${isImg?`<img class="stg-thumb" src="${esc(fullUrl)}" alt="" loading="lazy">`:`<div class="stg-thumb-fallback">${isPdf?'📄':isVid?'🎥':'📦'}</div>`}</td>
+        <td><b><a href="${esc(fullUrl)}" target="_blank" rel="noopener" style="color:var(--pri)">${esc(f.name)}</a></b><br><small style="color:var(--mut)">${esc(f.mimetype||"file")}</small></td>
+        <td><b>${fmtBytes(f.size)}</b></td>
+        <td><small>${when(f.created_at)}</small></td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="p" data-stg-cp="${esc(fullUrl)}" style="padding:4px 8px;font-size:.78rem">📋 Copy Link</button>
+            <button class="dl" data-stg-del="${esc(f.name)}" style="padding:4px 8px;font-size:.78rem">🗑️ Delete</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join("")||"<tr><td colspan='5' style='text-align:center;padding:24px;color:var(--mut)'>No files found in bucket.</td></tr>"}</tbody></table>`;
+  };
+  $("#pn").innerHTML=`
+  <div class="stg-meter">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <div><h3 style="margin:0;font-size:1.15rem">Supabase Storage Status</h3><small style="color:var(--mut)">Bucket: <code>site-media</code> · Connected & Active</small></div>
+      <button class="p" id="stg-reload" style="padding:6px 14px;font-size:.84rem">🔄 Refresh Status</button>
+    </div>
+    <div class="stg-stats-grid">
+      <div class="stg-stat-card"><small>Available Storage for Upload</small><b style="color:#059669">${fmtBytes(stats.available_bytes)} Free</b><div style="font-size:.78rem;color:var(--mut);margin-top:2px">out of ${fmtBytes(stats.quota_bytes)} quota</div></div>
+      <div class="stg-stat-card"><small>Used Storage</small><b style="color:${stats.used_percent>85?'#e0524f':'var(--ink)'}">${fmtBytes(stats.total_bytes)}</b><div style="font-size:.78rem;color:var(--mut);margin-top:2px">${stats.used_percent}% of bucket quota</div></div>
+      <div class="stg-stat-card"><small>Total Uploaded Files</small><b>${stats.file_count||files.length} Files</b><div style="font-size:.78rem;color:var(--mut);margin-top:2px">In <code>site-media</code> bucket</div></div>
+    </div>
+    <div class="stg-bar-wrap">
+      <div class="stg-bar"><div class="stg-fill" style="width:${Math.min(100,Math.max(1,stats.used_percent))}%;background:${stats.used_percent>85?'#e0524f':stats.used_percent>60?'#f59e0b':'#10b981'}"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--mut)"><span>0 MB</span><span><b>${fmtBytes(stats.available_bytes)}</b> available for new uploads</span><span>${fmtBytes(stats.quota_bytes)} (1 GB)</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Upload New Content</h3>
+    <p style="color:var(--mut);font-size:.88rem;margin-bottom:14px">Upload media directly into Supabase storage. Available immediately across your site.</p>
+    <div class="stg-upload-box" id="stg-box">
+      <input type="file" id="stg-inp" style="display:none" multiple accept="image/*,video/*,application/pdf,.doc,.docx">
+      <div style="font-size:2rem;margin-bottom:6px">📤</div>
+      <b style="font-size:.96rem">Click to choose files or drag & drop here</b>
+      <div style="font-size:.82rem;color:var(--mut);margin-top:4px">Images (PNG, JPG, SVG, WebP), PDFs, Videos (Max 50MB per file)</div>
+    </div>
+    <div id="stg-up-msg" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <h3 style="margin:0">Files in Bucket (${files.length})</h3>
+      <input id="stg-search" placeholder="Search file name…" style="max-width:220px;padding:6px 10px;font-size:.84rem">
+    </div>
+    <div id="stg-file-table-wrap"></div>
+  </div>`;
+  renderFiles();
+  $("#stg-reload").onclick=()=>stg();
+  const si=$("#stg-search");if(si)si.oninput=e=>{fileSearch=e.target.value;renderFiles()};
+  const box=$("#stg-box"),inp=$("#stg-inp"),msg=$("#stg-up-msg");
+  if(box&&inp){
+    box.onclick=()=>inp.click();
+    box.ondragover=e=>{e.preventDefault();box.style.borderColor="var(--pri)"};
+    box.ondragleave=()=>{box.style.borderColor=""};
+    box.ondrop=e=>{e.preventDefault();box.style.borderColor="";if(e.dataTransfer.files.length)handleUpload(e.dataTransfer.files)};
+    inp.onchange=()=>{if(inp.files.length)handleUpload(inp.files)};
+  }
+  async function handleUpload(fileList){
+    msg.className="ok";msg.textContent=`Uploading ${fileList.length} file(s)…`;
+    try{
+      for(let i=0;i<fileList.length;i++){
+        msg.textContent=`Uploading file ${i+1} of ${fileList.length}: ${fileList[i].name}…`;
+        await EV.upload(fileList[i]);
+      }
+      msg.textContent="Upload completed successfully ✓ Refreshing storage…";
+      setTimeout(stg,800);
+    }catch(err){
+      msg.className="bad";msg.textContent="Upload error: "+err.message;
+    }
+  }
+  $("#pn").onclick=async e=>{
+    const cp=e.target.dataset.stgCp;
+    if(cp){
+      await navigator.clipboard.writeText(cp);
+      const old=e.target.textContent;
+      e.target.textContent="Copied ✓";
+      setTimeout(()=>e.target.textContent=old,2000);
+      return;
+    }
+    const del=e.target.dataset.stgDel;
+    if(del){
+      if(!confirm(`Delete "${del}" permanently from Supabase bucket?\nThis will immediately free up storage space.`))return;
+      e.target.disabled=true;
+      e.target.textContent="Deleting…";
+      try{
+        await EV.deleteFile(del,"site-media");
+        stg();
+      }catch(err){
+        alert("Failed to delete: "+err.message);
+        e.target.disabled=false;
+        e.target.textContent="🗑️ Delete";
+      }
+    }
+  };
+}
+async function vis(){const cs=await api("courses?select=slug,name_en&order=sort");$("#pn").innerHTML=`<div class="card"><h3>Edit your website visually</h3><p>Open a page, then <b>tap any text</b> to change it (use the EN / বাং button to edit the other language). <b>Hold any block for 2 seconds</b>, then drag it to a new place; it stays where you drop it. You can also edit the loading page, the scrolling ticker, the hero badges and the logo. Everything saves by itself.</p><p><a class="btn-l" href="index.html?edit=1" target="_blank">Edit homepage</a><a class="btn-l" href="about.html?edit=1" target="_blank">Edit About page</a><a class="btn-l" href="index.html?preview=1" target="_blank" style="background:#55608a">Preview with placeholders</a></p></div>
+<div class="card"><h3>Student portal · no password needed</h3><p>See and edit the portal exactly as a student does: add subjects with pictures, add homework, materials and videos, reorder tiles.</p><div class="g"><div><label>Course</label><select id="vc">${cs.map(c=>`<option value="${esc(c.slug)}">${esc(c.name_en)}</option>`).join("")}</select></div><div><label>Class</label><select id="vl">${[6,7,8,9,10,11,12].map(n=>`<option>Class ${n}</option>`).join("")}</select></div></div><p><a class="btn-l" id="vp" target="_blank" href="#">Open the student portal editor</a></p></div>`;
+const u=()=>$("#vp").href="portal.html?edit=1&course="+encodeURIComponent($("#vc").value)+"&cls="+encodeURIComponent($("#vl").value);u();$("#vc").onchange=u;$("#vl").onchange=u}
+async function ins(){const r=await api("orientation_registrations?select=created_at,heard_from,class_label,status&order=created_at.desc");const cnt=f=>{const m={};r.forEach(x=>{const k=f(x)||"—";m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+const bar=e=>{const mx=Math.max(1,...e.map(x=>x[1]));return e.map(x=>`<div style="display:flex;gap:8px;align-items:center;margin:5px 0"><span style="width:130px">${esc(x[0])}</span><div style="flex:1;background:var(--bg);border-radius:8px"><div style="width:${x[1]/mx*100}%;background:var(--pri);height:14px;border-radius:8px;transition:width 1s"></div></div><b>${x[1]}</b></div>`).join("")||"<small>No data yet.</small>"};
+const days={};for(let i=13;i>=0;i--)days[new Date(Date.now()-i*864e5).toISOString().slice(5,10)]=0;r.forEach(x=>{const k=x.created_at.slice(5,10);if(k in days)days[k]++});const late=r.filter(x=>x.status==="received"&&Date.now()-new Date(x.created_at)>432e5).length;
+$("#pn").innerHTML=`<div class="st"><div class="card"><b>${r.length}</b>Total registrations</div><div class="card"><b class="${late?"bad":""}">${late}</b>Waiting over 12 hours</div><div class="card"><b>${r.filter(x=>x.status==="attended").length}</b>Attended orientation</div></div>
+<div class="card"><h3>Which marketing works? (how they heard about you)</h3>${bar(cnt(x=>x.heard_from))}<small>Spend more on the top sources and drop the weak ones.</small></div><div class="card"><h3>Registrations per day (last 14 days)</h3>${bar(Object.entries(days))}</div><div class="card"><h3>By class</h3>${bar(cnt(x=>x.class_label))}</div><div class="card"><h3>Follow-up funnel</h3>${bar(cnt(x=>x.status))}</div>`}
+const recovery=new URLSearchParams(location.hash.slice(1));if(recovery.get("type")==="recovery"&&recovery.get("access_token")){sv({access_token:recovery.get("access_token")});$("#login").hidden=false;$("#login-form").hidden=true;$("#login-title").textContent="Set a new password";$("#login-description").textContent="Choose a new password for your administrator account.";$("#reset").hidden=false}else start();
+</script></body></html>
