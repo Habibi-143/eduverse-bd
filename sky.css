@@ -1,0 +1,120 @@
+/* Eduverse Excellence · sky theme, animated logo and meteor loading page.
+   Loaded after site.css / home.css / enroll.css, so it only overrides colours and the logo. */
+
+/* ---------- sky colours (light is the default on every phone, dark is opt-in via the toggle) ---------- */
+:root,:root:not([data-theme=dark]){
+  --bg:#e8f5ff;--sf:#fff;--ink:#14235a;--mut:#4d628f;--ac:#1479d8;--btn:#1479d8;--gold:#f6a623;--jade:#0f9d86;--lav:#5b8def;--line:#c9e3f6;
+  --night:#0a4f93;--wine:#1479d0;--onnight:#fff;--onmut:#d9eeff;
+  --sh:0 14px 32px -18px rgba(20,90,170,.38);color-scheme:light}
+:root[data-theme=dark]{
+  --bg:#07172f;--sf:#0e2347;--ink:#eaf4ff;--mut:#a9c3e6;--ac:#6cc4ff;--btn:#1479d8;--gold:#ffbd4a;--line:#1c3a6b;
+  --night:#040d24;--wine:#0b2a5c;--onnight:#eaf4ff;--onmut:#b9d3f2;--sh:0 14px 34px -16px #000;color-scheme:dark}
+body{background:linear-gradient(180deg,#cdeafe 0,#e4f4ff 520px,var(--bg) 1100px) no-repeat,var(--bg)}
+:root[data-theme=dark] body{background:var(--bg)}
+header{background:#e8f5ff;box-shadow:0 1px 0 var(--line)}
+:root[data-theme=dark] header{background:#07172f}
+.btn{background:linear-gradient(135deg,var(--btn),color-mix(in srgb,var(--btn) 65%,#8bdcff));box-shadow:0 14px 28px -14px var(--btn)}
+.btn.g{background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 66%,#fff),var(--gold));color:#2a1a00;box-shadow:0 14px 30px -14px var(--gold)}
+.btn.o{background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}
+footer{border-top:3px solid var(--gold);background:linear-gradient(160deg,#0a4f93,#0b6fc4);color:var(--onmut)}
+:root[data-theme=dark] footer{background:#040d24}
+
+/* hero: open daytime sky */
+.hero{--onnight:#10215c;--onmut:#2d4a86;color:#10215c;
+  background:radial-gradient(60% 55% at 76% 30%,rgba(255,255,255,.8),transparent 70%),radial-gradient(40% 40% at 8% 90%,rgba(255,255,255,.55),transparent 70%),linear-gradient(180deg,#78c8f6 0%,#a8dcfb 48%,#dff2ff 100%)}
+.hero .gridbg{background-image:linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px)}
+:root[data-theme=dark] .hero{--onnight:#eaf4ff;--onmut:#b9d3f2;color:#eaf4ff;background:radial-gradient(55% 60% at 76% 30%,rgba(51,176,255,.28),transparent 70%),linear-gradient(180deg,#040d24,#0b2a5c)}
+:root[data-theme=dark] .hero .gridbg{background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px)}
+
+/* ---------- header logo ---------- */
+.brand{margin-right:auto;min-width:0}
+.brand img.hl{display:block;width:auto;height:44px;max-width:56vw;object-fit:contain}
+:root[data-theme=dark] .brand img.hl[src^="/logo/header-logo.webp"]{filter:drop-shadow(0 0 1px #bfe6ff) drop-shadow(0 0 5px #75b8ed)}
+@media(max-width:480px){.brand img.hl{height:36px;max-width:50vw}}
+@media(max-width:340px){.brand img.hl{height:30px}}
+
+/* ---------- hero emblem and small planets ---------- */
+.evl{position:relative;width:100%;aspect-ratio:1;isolation:isolate;background:radial-gradient(circle,rgba(105,178,242,.42),transparent 70%);pointer-events:none}
+.ev-hero-logo{
+  position:absolute;z-index:1;top:50%;left:50%;translate:-50% -50%;
+  width:min(78%,calc(2 * var(--orbit-radius) - var(--badge-size) - 4px));height:auto;aspect-ratio:1;
+  object-fit:contain;filter:drop-shadow(0 6px 12px rgba(33,72,123,.25))
+}
+.ev-orbit{position:absolute;z-index:0;inset:calc(50% - var(--orbit-radius))}
+.ev-orbit::before{content:"";position:absolute;inset:-.5px;border:1px solid rgba(65,103,159,.55);border-radius:50%}
+:root[data-theme=dark] .ev-orbit::before{border-color:rgba(186,209,249,.45)}
+.ev-planet{
+  --planet:#a75b11;--glint:#ffeb94;--angle:82deg;
+  position:absolute;left:calc(50% + cos(var(--angle)) * 50%);top:calc(50% + sin(var(--angle)) * 50%);
+  width:clamp(8px,2.4vw,13px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;
+  background:radial-gradient(circle at 33% 29%,var(--glint),var(--planet) 85%);box-shadow:0 0 9px var(--planet)
+}
+.ev-planet:nth-child(2){--planet:#5342ae;--glint:#d1c6ff;--angle:261deg}
+.ev-planet:nth-child(3){--planet:#ae3468;--glint:#ffc8db;--angle:152deg}
+.hero.planets-off .ev-orbit{display:none}
+
+/* hero stage */
+.stage{aspect-ratio:auto;display:grid;place-items:center}
+.stage .orb{--orbit-radius:52%;--badge-size:128px;width:min(96%,470px);aspect-ratio:1/1;margin:auto}
+.stage .orb::before{display:none}
+@media(max-width:760px){.stage .orb{width:min(96%,380px)}}
+@media(max-width:700px){
+  .stage .orb{--badge-size:112px;--orbit-radius:min(52%,calc((100vw - var(--badge-size) - 16px) * .63))}
+}
+@media(max-width:340px){.stage .orb{--badge-size:104px}}
+
+/* ---------- loading page: meteors falling through a night sky that turns into day ---------- */
+#intro{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:0;text-align:center;overflow:hidden;color:#fff;
+  background:linear-gradient(180deg,#040a2a 0%,#0a1f64 38%,#1b66c4 72%,#6cc4f5 100%)}
+#intro .stars{position:absolute;inset:0;opacity:.9;background:
+  radial-gradient(1.4px 1.4px at 12% 14%,#fff,transparent),radial-gradient(1px 1px at 27% 31%,#cfe6ff,transparent),radial-gradient(1.6px 1.6px at 41% 9%,#fff,transparent),
+  radial-gradient(1px 1px at 58% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 73% 12%,#ffe9b0,transparent),radial-gradient(1px 1px at 86% 33%,#fff,transparent),
+  radial-gradient(1.2px 1.2px at 6% 46%,#fff,transparent),radial-gradient(1px 1px at 92% 52%,#cfe6ff,transparent),radial-gradient(1.4px 1.4px at 33% 58%,#fff,transparent),
+  radial-gradient(1px 1px at 64% 47%,#fff,transparent),radial-gradient(1.3px 1.3px at 49% 38%,#ffe9b0,transparent);animation:tw 2.6s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.45}to{opacity:1}}
+.mts{position:absolute;inset:0;overflow:hidden}
+.mt{position:absolute;left:var(--x);top:var(--y);width:150px;height:2px;border-radius:2px;opacity:0;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(170,215,255,.65) 62%,#fff);transform:rotate(35deg);
+  animation:mt var(--d) cubic-bezier(.4,0,.8,.6) var(--l) infinite;will-change:transform,opacity}
+.mt::after{content:"";position:absolute;right:-3px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(255,255,255,.9),0 0 18px 5px rgba(255,170,60,.65)}
+.mt.big{width:250px;height:3px;background:linear-gradient(90deg,rgba(255,170,60,0),rgba(255,170,60,.7) 60%,#ffe2a0)}
+.mt.big::after{width:11px;height:11px;margin-top:-5.5px;background:#fff6dc;box-shadow:0 0 12px 4px rgba(255,200,90,.95),0 0 28px 9px rgba(255,120,30,.6)}
+@keyframes mt{0%{opacity:0;transform:rotate(35deg) translateX(-14vmax)}8%{opacity:1}70%{opacity:1}100%{opacity:0;transform:rotate(35deg) translateX(105vmax)}}
+#intro .ldc{position:relative;z-index:2;width:min(78vw,340px);animation:ldin .7s ease-out both}
+#intro .ldc::before{content:"";position:absolute;inset:auto -24% -6%;height:68%;z-index:-1;background:radial-gradient(ellipse closest-side,rgba(137,201,255,.9) 8%,rgba(86,162,230,.38) 52%,transparent)}
+#intro .loading-logo{display:block;width:100%;height:auto}
+@keyframes ldin{from{opacity:0;transform:translateY(18px) scale(.9)}}
+#intro p{position:relative;z-index:2;margin:0;opacity:1;animation:none}
+#intro .ldt{margin-top:22px;font-weight:600;color:#e9f5ff}
+#intro .ldw{margin-top:2px;font-size:1.35rem;font-weight:700;color:#ffe2a0}
+#intro .bar{z-index:2;bottom:7%;background:rgba(255,255,255,.25)}
+#intro .bar i{background:linear-gradient(90deg,#33b0ff,#ffbd4a);animation-duration:3.4s}
+#skip{z-index:3}
+#intro.edit .mts{display:none}
+@media(max-height:620px){#intro .ldc{width:min(54vw,250px)}#intro .ldt{margin-top:12px}}
+
+/* about / portal page headers keep the deep sky banner */
+.pg{background:radial-gradient(55% 90% at 82% 20%,rgba(255,255,255,.25),transparent 70%),linear-gradient(135deg,#0a4f93,#1a8be0)}
+.inv{background:radial-gradient(70% 90% at 85% 0,rgba(255,255,255,.28),transparent 70%),linear-gradient(135deg,#0a4f93,#1479d0)}
+
+/* ---------- smooth on phones ---------- */
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+@media(hover:none){.btn:hover,.ib:hover{transform:none}.btn::after{display:none}.mts .mt:nth-child(n+4){display:none}}
+@media(max-width:760px){
+  .hero{padding:26px 0 80px}
+  .hero .gridbg{display:none}
+  .cd,.bd{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  header{backdrop-filter:none}
+}
+@media(prefers-reduced-motion:reduce){.mt,#intro .stars{animation:none!important}.mt{display:none}}
+
+/* leftovers from the old palette */
+.tk{background:linear-gradient(90deg,#0a4f93,#1479d8 55%,#0a4f93);color:#fff;border-bottom:0}
+.tk *{color:inherit}
+dialog.pop{border-color:rgba(20,121,216,.35);box-shadow:0 30px 70px -20px rgba(2,20,60,.8)}
+.pop-banner{background:radial-gradient(circle at 50% 40%,#fff,transparent 72%),linear-gradient(135deg,#9fd8fb,#d9f0ff)!important}
+.pop-banner img{width:auto;height:min(88px,70%);max-width:80%;object-fit:contain}
+.pop-x{background:rgba(10,79,147,.88)!important}
+.hero h1 .l2,.hero .sl{color:#b45309}
+:root[data-theme=dark] .hero h1 .l2,:root[data-theme=dark] .hero .sl{color:#ffbd4a}
+@media(max-width:480px){.brand img.hl{height:40px;max-width:54vw}}

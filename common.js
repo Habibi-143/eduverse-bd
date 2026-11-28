@@ -1,5 +1,6 @@
 /* Eduverse Excellence · shared layer.
    BACKEND block = every call to the database, login and file storage. To move to another provider, only this block changes. */
+import{videoInfo,SHARE_URL,SHARE_TEXT}from"./content.js";
 (()=>{
 const R=document.documentElement,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -19,7 +20,8 @@ const SB=String(rawUrl||"").replace(/\/+$/,""),KEY=String(rawKey||"");
 if(!/^https:\/\/[^/]+\.supabase\.co$/.test(SB)||!KEY)throw new Error("Supabase configuration is missing. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env, then run npm run dev or npm run build.");
 const sess=()=>{try{return JSON.parse(localStorage.getItem("ev-s"))}catch(e){return null}};
 async function refresh(){const s=sess();if(!s||!s.refresh_token)return false;const r=await fetch(SB+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:s.refresh_token})});if(!r.ok)return false;try{localStorage.setItem("ev-s",JSON.stringify(await r.json()))}catch(e){}return true}
-async function rest(p,o={},retry=1){const s=sess(),h={apikey:KEY,"Content-Type":"application/json",Prefer:o.pr||"return=representation"};if(s)h.Authorization="Bearer "+s.access_token;const r=await fetch(SB+"/rest/v1/"+p,{method:o.m||"GET",headers:h,body:o.b?JSON.stringify(o.b):undefined});if(r.status===401&&retry&&s&&await refresh())return rest(p,o,0);if(!r.ok)throw new Error(await r.text());return r.status===204?null:r.json().catch(()=>null)}
+async function nfetch(u,i,tries){tries=tries||((i&&i.method&&i.method!=="GET")?1:3);for(let n=1;;n++){const c=new AbortController(),tm=setTimeout(()=>c.abort(),30000);try{const r=await fetch(u,Object.assign({},i,{signal:c.signal}));clearTimeout(tm);return r}catch(e){clearTimeout(tm);if(n>=tries)throw Object.assign(new Error("Failed to fetch"),{net:true});await new Promise(r=>setTimeout(r,700*n))}}}
+async function rest(p,o={},retry=1){const s=sess(),h={apikey:KEY,"Content-Type":"application/json",Prefer:o.pr||"return=representation"};if(s)h.Authorization="Bearer "+s.access_token;const r=await nfetch(SB+"/rest/v1/"+p,{method:o.m||"GET",headers:h,body:o.b?JSON.stringify(o.b):undefined});if(r.status===401&&retry&&s&&await refresh())return rest(p,o,0);if(!r.ok)throw new Error(await r.text());return r.status===204?null:r.json().catch(()=>null)}
 const isAdmin=async()=>{if(!sess())return false;try{return(await rest("rpc/is_admin",{m:"POST",b:{}}))===true}catch(e){return false}};
 async function upload(f,bucket="site-media"){const s=sess(),p="u-"+Date.now()+"-"+f.name.replace(/[^\w.]/g,"_");const r=await fetch(SB+"/storage/v1/object/"+bucket+"/"+p,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token,"Content-Type":f.type||"application/octet-stream"},body:f});if(!r.ok)throw new Error(await r.text());return SB+"/storage/v1/object/public/"+bucket+"/"+p}
 async function deleteFile(urlOrPath,bucket="site-media"){
@@ -30,13 +32,9 @@ async function deleteFile(urlOrPath,bucket="site-media"){
   if(i!==-1)path=path.slice(i+pfx.length);
   else path=path.replace(new RegExp(`^.*\\/${bucket}\\/`),"");
   path=path.replace(/^\/+/,"");
-  try{
-    const ok=await rest("rpc/delete_storage_file",{m:"POST",b:{p_file_path:path,p_bucket:bucket}});
-    if(ok)return true;
-  }catch(e){}
   const s=sess();if(!s)return false;
   try{
-    const r=await fetch(SB+"/storage/v1/object/"+bucket+"/"+encodeURIComponent(path),{method:"DELETE",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token}});
+    const r=await fetch(SB+"/storage/v1/object/"+bucket+"/"+path.split("/").map(encodeURIComponent).join("/"),{method:"DELETE",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token}});
     return r.ok;
   }catch(e){return false}
 }
@@ -70,8 +68,16 @@ function markMovable(){$$("#app>section,#papp>section").forEach(s=>{if(!["home",
 function applyLayout(lay){Object.keys(lay||{}).forEach(id=>{const c=document.getElementById(id);if(!c)return;const k=[...c.children];lay[id].forEach(m=>{const el=k.find(x=>x.dataset.mk===m);if(el)c.appendChild(el)})})}
 const lang=l=>{R.dataset.l=l;R.lang=l;try{localStorage.setItem("ev-l",l)}catch(e){}};
 const theme=()=>{const d=R.dataset.theme?R.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches,t=d?"light":"dark";R.dataset.theme=t;try{localStorage.setItem("ev-t",t)}catch(e){}};
-(()=>{try{const t=localStorage.getItem("ev-t");if(t)R.dataset.theme=t;lang(localStorage.getItem("ev-l")||"en")}catch(e){lang("en")}})();
-function emb(u){if(!/^https?:\/\//.test(u||""))return"";let m=u.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);if(m)return`<iframe class="vid" src="https://www.youtube.com/embed/${m[1]}" title="Video" allowfullscreen loading="lazy"></iframe>`;m=u.match(/vimeo\.com\/(\d+)/);if(m)return`<iframe class="vid" src="https://player.vimeo.com/video/${m[1]}" title="Video" allowfullscreen loading="lazy"></iframe>`;return/\.(mp4|webm|mov)(\?|$)/i.test(u)?`<video class="vid" src="${E(u)}" controls playsinline preload="metadata"></video>`:`<iframe class="vid" src="${E(u)}" title="Video" allowfullscreen loading="lazy"></iframe>`}
+(()=>{try{const t=localStorage.getItem("ev-t");if(t)R.dataset.theme=t;lang(localStorage.getItem("ev-l")||"bn")}catch(e){lang("bn")}})();
+/* Only YouTube, Vimeo and direct video files are embedded. Any other address shows nothing. */
+function emb(u){const v=videoInfo(u);if(!v)return"";return v.type==="file"?`<video class="vid" src="${E(v.src)}" controls playsinline preload="metadata"></video>`:`<iframe class="vid" src="${E(v.src)}" title="Video" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`}
+/* ===== share the website: the phone's own share sheet, with copy-link as the fallback ===== */
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}try{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";(document.querySelector("dialog[open]")||document.body).append(a);a.select();const ok=document.execCommand("copy");a.remove();return ok}catch(e){return false}}
+const say=(en,bn)=>toast(R.dataset.l==="bn"?bn:en,4200);
+async function copyLink(){const ok=await copyText(SHARE_URL);ok?say("Website link copied.","ওয়েবসাইটের লিংক কপি হয়েছে।"):say("Could not copy. The address is "+SHARE_URL,"কপি করা যায়নি। ঠিকানা: "+SHARE_URL);return ok}
+/* must be called directly from a click: browsers refuse to open the share sheet otherwise */
+async function shareSite(){if(navigator.share){try{await navigator.share({title:"Eduverse Excellence",text:SHARE_TEXT,url:SHARE_URL});return"shared"}catch(e){if(e&&e.name==="AbortError")return"cancelled"}}
+const ok=await copyText(SHARE_URL);ok?say("Sharing is not available here, so the link was copied.","এখানে শেয়ার করা যাচ্ছে না, তাই লিংকটি কপি করা হয়েছে।"):say("Could not share. The address is "+SHARE_URL,"শেয়ার করা যায়নি। ঠিকানা: "+SHARE_URL);return ok?"copied":"failed"}
 /* ===== field definitions shared by the admin panel and the visual editor ===== */
 const THEMES=["generic","ict","math","science","physics","chemistry","biology","english","bangla","social"],OPT={subject_id:[["","— none —"]]},SUBJ={};
 const F={
@@ -100,12 +106,11 @@ if(onDel)d.querySelector(".dl").onclick=async()=>{if(confirm("Delete this?")){tr
 d.querySelectorAll("[data-up]").forEach(i=>i.onchange=async()=>{er.textContent="Uploading…";try{d.querySelector(`[data-f="${i.dataset.up}"]`).value=await upload(i.files[0]);er.textContent="Uploaded ✓"}catch(x){er.textContent=String(x.message).slice(0,140)}})}
 /* ===== visual editor ===== */
 let ED=false,jd=false,pr=null,dg=null;
-const toast=m=>{let t=$(".edtoast");if(!t){t=document.createElement("div");t.className="edtoast";document.body.append(t)}t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),1800)};
+const toast=(m,ms=1800)=>{let t=$(".edtoast");if(!t){t=document.createElement("div");t.className="edtoast";t.setAttribute("role","status");document.body.append(t)}(document.querySelector("dialog[open]")||document.body).append(t);t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),ms)};
 function editSpan(sp){const e=sp.classList.contains("e")?sp:sp.previousElementSibling,b=e.nextElementSibling;if(!e.dataset.k||e.children.length||b.children.length){toast("Edit this text in Admin → Website text");return}
 sp.contentEditable="true";sp.focus();getSelection().selectAllChildren(sp);const done=async()=>{sp.removeEventListener("blur",done);sp.contentEditable="false";try{await saveText(e.dataset.k,e.textContent.trim(),b.textContent.trim());toast("Saved ✓")}catch(x){toast("Could not save")}};sp.addEventListener("blur",done);sp.onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();sp.blur()}}}
 const SP={
-async ticker(){const s=await getSet("ticker");form("Ticker (scrolls right to left)",[["en","Text (English)","t"],["bn","Text (বাংলা)","t"],["from","Show from (YYYY-MM-DD)"],["to","Show until (YYYY-MM-DD)"],["on","Show ticker","c"],["paused","Pause scrolling","c"]],Object.assign({on:true},s),async b=>{await saveSet("ticker",Object.assign({},s,b));location.reload()})},
-async badge(el){const n=+el.dataset.bi+1,s=await getSet("badge"+n);form("Hero badge "+n,[["en","Text (English)"],["bn","Text (বাংলা)"],["link","Goes to (#orient, #classes, #courses, #why or https://…)"]],s,async b=>{await saveSet("badge"+n,b);location.reload()})},
+async ticker(){const s=await getSet("ticker");form("Ticker (scrolls right to left)",[["en","Text (English)","t"],["bn","Text (বাংলা)","t"],["from","Show from (YYYY-MM-DD)"],["to","Show until (YYYY-MM-DD)"],["on","Show ticker","c"],["speed","Speed in pixels per second (15 to 120; lower is slower)","n"],["paused","Pause scrolling","c"]],Object.assign({on:true,speed:40},s),async b=>{await saveSet("ticker",Object.assign({},s,b));location.reload()})},
 logo(){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=async()=>{try{toast("Uploading…");const br=await getSet("branding");br.logo=await upload(i.files[0]);await saveSet("branding",br);location.reload()}catch(x){toast("Upload failed")}};i.click()},
 async vid(el){const[k,f]=el.dataset.vid.split(".");const s=await getSet(k);form("Video (paste a link or upload a file)",[[f,"Video link or file","i"]],s,async b=>{await saveSet(k,Object.assign({},s,b));location.reload()})},
 async row(el){const[tb,id]=el.dataset.row.split(":");await loadOpts();const r=(await rest(tb+"?id=eq."+id+"&select=*"))[0]||{};form("Edit",F[tb],r,async b=>{await rest(tb+"?id=eq."+id,{m:"PATCH",b:prep(tb,b),pr:"return=minimal"});location.reload()},async()=>{await rest(tb+"?id=eq."+id,{m:"DELETE",pr:"return=minimal"});location.reload()})},
@@ -123,7 +128,7 @@ el.style.transform="";el.classList.remove("lift");try{await saveOrder(el.parentN
 async function startEdit(o={}){if(!(await isAdmin())){location.href="admin.html";return false}ED=true;document.body.classList.add("ed");
 const tb=document.createElement("div");tb.className="edtb";tb.innerHTML=`<b>✎ Edit mode</b><span class="hint">Tap text to edit · hold 2 seconds to move</span><span style="flex:1"></span>${o.extra||""}<button data-x="lang">EN / বাং</button><button data-x="exit">Done</button>`;document.body.prepend(tb);
 tb.onclick=e=>{const x=e.target.dataset.x;if(!x)return;if(x==="lang")lang(R.dataset.l==="en"?"bn":"en");else if(x==="exit")location.href=o.exit||"admin.html";else o.onTool&&o.onTool(x,e.target)};
-$$("svg:has(use[href='#evlogo']),img[alt='Eduverse Excellence']").forEach(l=>l.dataset.edit="logo");
+$$("header img.hl").forEach(l=>l.dataset.edit="logo");
 document.addEventListener("click",e=>{if(!ED||e.target.closest(".edtb,dialog"))return;if(jd){e.preventDefault();e.stopPropagation();return}
 if(e.target.closest("[data-go]"))return;const sp=e.target.closest(".e,.b");if(sp&&sp.dataset.k&&!sp.closest("[data-db]")){e.preventDefault();e.stopPropagation();if(sp.contentEditable!=="true")editSpan(sp);return}
 const t=e.target.closest("[data-edit]");if(t){e.preventDefault();e.stopPropagation();SP[t.dataset.edit]&&SP[t.dataset.edit](t);return}
@@ -132,5 +137,12 @@ document.addEventListener("pointerdown",e=>{if(!ED||e.button>0||e.target.closest
 document.addEventListener("pointermove",e=>{if(pr&&Math.hypot(e.clientX-pr.x,e.clientY-pr.y)>12)cancel();if(dg)move(e)});
 const up=()=>{cancel();if(dg)end()};document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
 document.addEventListener("touchmove",e=>{if(dg)e.preventDefault()},{passive:false});document.addEventListener("contextmenu",e=>{if(ED&&e.target.closest("[data-mv]"))e.preventDefault()});return true}
-window.EV={fh,rd,prep,SB,KEY,$,$$,E,H,sess,rest,isAdmin,upload,deleteFile,getStorageStats,saveSet,getSet,saveText,pairs,applyContent,markMovable,applyLayout,lang,theme,emb,F,DEF,OPT,SUBJ,loadOpts,form,toast,startEdit,THEMES,isED:()=>ED};
+/* ===== mobile menu: focus handling, Escape, background locked while open ===== */
+function drawer(){const d=$("#dr"),o=$("#bg"),s=$("#sc2"),x=$("#drx");if(!d||!o)return;
+const set=v=>{const had=d.contains(document.activeElement);d.classList.toggle("open",v);s.classList.toggle("open",v);o.setAttribute("aria-expanded",String(v));d.inert=!v;$$("#app,#hdr,#ft,#mb").forEach(el=>el.inert=v);document.body.classList.toggle("nav-open",v);if(v)setTimeout(()=>x.focus(),60);else if(had)o.focus()};
+set(false);o.onclick=()=>set(true);x.onclick=s.onclick=()=>set(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&d.classList.contains("open"))set(false)});
+d.addEventListener("click",e=>{if(e.target.closest("a"))set(false)});
+matchMedia("(min-width:1180px)").addEventListener("change",e=>{if(e.matches)set(false)})}
+window.EV={nfetch,shareSite,copyLink,copyText,drawer,fh,rd,prep,SB,KEY,$,$$,E,H,sess,rest,isAdmin,upload,deleteFile,getStorageStats,saveSet,getSet,saveText,pairs,applyContent,markMovable,applyLayout,lang,theme,emb,F,DEF,OPT,SUBJ,loadOpts,form,toast,startEdit,THEMES,isED:()=>ED};
 })();
