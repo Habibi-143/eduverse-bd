@@ -13,8 +13,8 @@ export const DEFAULTS = {
     title1_en: "Strong foundations.", title1_bn: "মজবুত ভিত্তি,",
     title2_en: "Brighter futures.", title2_bn: "উজ্জ্বল ভবিষ্যৎ।",
     tagline: "মেধার বিকাশে, শ্রেষ্ঠত্বের পথে।",
-    text_en: "In-person classes for Classes 5–12. Enrolled students get routine, notices and study materials in one student portal.",
-    text_bn: "৫ম–১২শ শ্রেণির সরাসরি ক্লাস। ভর্তি শিক্ষার্থীরা রুটিন, নোটিশ ও স্টাডি ম্যাটেরিয়াল পাবে এক স্টুডেন্ট পোর্টালে।",
+    text_en: "In-person classes for Classes 5–12. Enrolled students receive class updates and study resources from our team.",
+    text_bn: "৫ম–১২শ শ্রেণির সরাসরি ক্লাস। ভর্তি শিক্ষার্থীরা আমাদের টিমের কাছ থেকে ক্লাসের খবর ও পড়ার উপকরণ পাবে।",
     orbit: "normal"
   },
   ticker: {

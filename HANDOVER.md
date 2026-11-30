@@ -35,7 +35,7 @@ Upgrade of the existing Vite and Supabase website. Prepared 28 November 2026.
 |---|---|
 | `content.js` | Default homepage content and shared rules: safe links, video checks, orientation date logic |
 | `home.js`, `home.css` | Badges, class cards, "Why Families Choose Eduverse", photo gallery, orientation popup |
-| `enroll.js`, `enroll.css` | Sign-in and create account, enrollment form, payment, confirmation, Invite Your Friends, application status |
+| `enroll.js`, `enroll.css` | Public enrollment form, payment, confirmation and Invite Your Friends |
 | `portal-views.js`, `portal.css` | Portal overview, routine, notices, teachers, feedback |
 | `admin-home.js` | Admin → Homepage content editor |
 | `admin-enroll.js` | Admin overview, applications, payment verification, orientation, CSV export |
@@ -65,22 +65,18 @@ Each item below was tested automatically in Microsoft Edge against a local datab
 - **Hidden until switched on:** testimonials, the "See what enrolled students say" menu item, Facebook, YouTube, the public map and the number highlights.
 
 **Enrollment**
-- **Sign-in first:** visitors must sign in or create an account (phone number and password) before applying, then return to what they chose.
+- **No student account required:** the enrollment form submits through `submit_application` using the public anon key. Legacy `#signin` and `#signup` links now route to the enrollment form.
 - **Form:** every requested field, the six "How did you hear about us?" choices, and a text box for **Others**.
 - **Free orientation:** never asks for payment.
 - **Class enrollment payment:** bKash, Nagad and Rocket show the receiving number. Students give the sending number, Transaction ID, and optionally the amount and a receipt.
 - **Payment checks:** a payment stays **pending until your team verifies it**. The same Transaction ID can't be used twice, and receipts are private.
-- **Confirmation:** your two Bangla lines and the 12-hour promise. It makes no claim that an SMS was sent.
+- **Confirmation:** the application number, your two Bangla lines and the 12-hour promise. It makes no claim that an SMS was sent.
 - **Venue:** shown after submitting if you've added one; otherwise "our team will share it".
-- **Status:** applicants see Submitted, Payment needed, Under review, Needs more information, Approved or Not approved, plus your message.
-- **Enrolled:** "You are enrolled" appears only after Admin approval.
-- **Forgot password:** sends a request to your team. A temporary password must be changed at the next sign-in.
+- Application status remains available to staff in Admin.
 
 **Student portal**
-- **Overview:** "You are enrolled", student ID, class, shift, course, subjects, the next two classes and the centre map.
-- **Tabs:** Routine, Notices, Teachers and Materials, showing only that student's course.
-- **Privacy:** tested with direct browser requests. One student couldn't get another student's profile, applications, payments, assignment, or their course's subjects and materials.
-- **Not yet approved:** the student sees only their application status.
+- Student sign-in and the student-facing portal are disabled. `portal.html` now explains that students can enroll through the public form without an account. Admin-only portal preview (`?edit=1`) remains available.
+- Existing student records are not deleted or changed. Admin enrollment, student account management and portal data remain in the database.
 
 **Admin**
 - **Overview:** waiting applications, payments to verify, applications older than 12 hours, recent enrollments, and a "Needs your attention" list.
@@ -129,6 +125,7 @@ The file is **`supabase/migrations/20261127_eduverse_upgrade.sql`**.
 3. Open **SQL Editor**, paste the whole file and press **Run**. It should end with *"Eduverse upgrade migration applied."*
    - If it says **"no admin account found"**, follow the message to add your admin account, then run it again.
 4. **Deploy the new website straight away.** The upgrade closes the old no-account orientation form, so the old website's form stops working.
+5. **For this updated frontend, verify `submit_application` is executable by the `anon` role.** The browser sends the public anon key with no student Authorization token. This project copy has no SQL migration to inspect or adjust that grant.
 
 **Never run these again:** `supabase_setup.sql` deletes everything, and the other old `supabase_*.sql` files would weaken the new rules. Each one now has a warning at the top.
 
@@ -137,9 +134,7 @@ The file is **`supabase/migrations/20261127_eduverse_upgrade.sql`**.
 ## 6. Supabase and hosting settings
 
 **Supabase → Authentication**
-- **Providers → Phone:** turn phone sign-up **on** and phone confirmation **off**, because no SMS provider is connected. Supabase may still ask for SMS provider details. If it does, either connect a provider or tell your developer to switch sign-in to e-mail. Until this is done, visitors see "Phone sign-in is not available, message us on WhatsApp".
-- **Passwords:** set the minimum password length to **8**.
-- **Rate limits:** keep the defaults or lower them. They are the main protection against mass sign-ups.
+- Public student sign-in and sign-up are not used by the website. Keep administrator authentication enabled.
 - **URL Configuration:** set the Site URL to your live domain, and add `https://<your domain>/admin.html` to the redirect URLs so the admin password reset works.
 
 **Supabase → Storage:** the upgrade creates the private `payment-receipts` bucket and limits `site-media` to images, video, PDF and Word files up to 50 MB.
@@ -159,14 +154,13 @@ The file is **`supabase/migrations/20261127_eduverse_upgrade.sql`**.
 
 **Known limitations**
 - **Not tested live:** these tests didn't use the live Supabase project, Vercel or a real phone. Section 10 lists what to check by hand.
-- **Phone numbers aren't verified by SMS.** Anyone can create an account with any number, so your team should confirm by phone before approving.
+- **Anonymous enrollment depends on database permissions.** `submit_application` must allow the `anon` role to execute; the client deliberately sends no student Authorization token. This project copy contains no database migration to verify or change that permission.
 - **Study material files:** the lists are private, but **an uploaded file opens for anyone who has its exact link.** Don't upload sensitive documents until the files are moved to private storage.
 - **Access by course:** access is per course. Assigned subjects are shown to the student but don't restrict what they can open within that course.
-- **One enrollment per account.** If a parent enrolls two children from one account, the second approval replaces the first child's course access. Each child should have their own account.
+- **Student portal data is not available to public visitors.** The student portal route displays an information screen; only the Admin preview remains accessible.
 - **Fees:** they aren't shown on the website, but published courses, including fees, can be read through the database interface. Keep anything private out of homepage settings, which are public.
-- **"Create student account" in Admin** is the older feature and was not changed. It makes a username login with an internal address ending `@student.eduverse.local`, and wasn't tested on the current Supabase. Students should normally register themselves.
-- **"Forgot password" requests** are limited to 3 per number per day and 60 per hour overall, so a flood of requests could pause the feature for an hour.
-- **Admin is in English;** the public site and portal are in Bangla and English.
+- **"Create student account" in Admin** remains available for staff management; public student sign-in is disabled.
+- **Admin is in English;** the public site is in Bangla and English.
 
 ---
 
@@ -205,8 +199,8 @@ The live Supabase database was **not reset, migrated or changed**. No live data 
 
 These checklist items could not be checked here and need a person after going live:
 - **Backup:** the production database backup (section 5, step 1). Only the owner can do this.
-- **Live Supabase:** phone sign-up and sign-in, the admin password-reset e-mail, receipt upload and the 2-minute receipt link, file deletion in Storage & Media, and "Create student account".
+- **Live Supabase:** anonymous enrollment submission (including orientation), the admin password-reset e-mail, receipt upload and the 2-minute receipt link, file deletion in Storage & Media, and "Create student account".
 - **Live site:** the domain and canonical address, the favicon, `/admin` routing and the security headers on Vercel.
 - **Real phones:** the share sheet (which apps appear depends on the phone), copying the link, WhatsApp opening, and speed on a slow connection or older phone.
-- **Two real student accounts:** a quick check that each sees only their own portal.
+- **Student portal:** confirm the public information screen at `/portal.html` and the admin-only preview at `/portal.html?edit=1`.
 - **Bangla wording:** a final read by a native speaker.

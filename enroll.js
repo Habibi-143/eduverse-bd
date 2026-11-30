@@ -1,5 +1,4 @@
-/* Eduverse Excellence · accounts and enrollment on the homepage.
-   Sign-in uses Supabase Auth with phone number + password. Passwords never touch our tables.
+/* Eduverse Excellence · public enrollment on the homepage.
    Applications and payments are written only through the database functions
    submit_application / submit_enrollment_payment, which check everything again. */
 import { formatDate, httpUrl, orientationState } from "./content.js";
@@ -23,8 +22,6 @@ export function loginIdentity(v) {
 }
 export const phone11 = p => { const m = String(p || "").replace(/[\s()-]/g, "").match(/^(?:\+?88)?(01[3-9]\d{8})$/); return m ? m[1] : null; };
 const goodPassword = p => p.length >= 8 && /[A-Za-z]/.test(p) && /\d/.test(p);
-const myPhone = () => { const s = sess(); return phone11(s && s.user && s.user.phone) || ""; };
-const myName = () => { const u = (sess() || {}).user || {}; return myPhone() || String(u.email || "").replace("@student.eduverse.local", ""); };
 const keepSession = j => { try { localStorage.setItem("ev-s", JSON.stringify(j)); } catch (e) { } };
 const dropSession = () => { try { localStorage.removeItem("ev-s"); } catch (e) { } };
 const serverCode = e => { try { return JSON.parse(e.message).message || ""; } catch (x) { return String(e && e.message || e || ""); } };
@@ -57,7 +54,7 @@ const SERVER = {
   payment_already_submitted: ["A payment for this application is already waiting for verification.", "এই আবেদনের পেমেন্ট আগেই যাচাইয়ের অপেক্ষায় আছে।"],
   payment_not_expected: ["This application does not need a payment right now.", "এই আবেদনের জন্য এখন পেমেন্ট লাগবে না।"],
   invalid_payment_method: ["This payment method is not available now. Please choose another.", "এই পেমেন্ট মাধ্যমটি এখন চালু নেই। অন্যটি বেছে নাও।"],
-  not_signed_in: ["Your session has ended. Please sign in again.", "তোমার সেশন শেষ হয়েছে। আবার সাইন ইন করো।"],
+  not_signed_in: ["Online enrollment is unavailable right now. Please contact us on WhatsApp.", "অনলাইন এনরোলমেন্ট এখন চালু নেই। হোয়াটসঅ্যাপে আমাদের সঙ্গে যোগাযোগ করুন।"],
   receipt_upload: ["The receipt could not be uploaded. Remove it or try again.", "রসিদ আপলোড হয়নি। রসিদ বাদ দাও বা আবার চেষ্টা করো।"]
 };
 const FIELD = { student_name: ["sn", "name"], student_phone: ["sp", "phone"], guardian_name: ["gn", "name"], guardian_phone: ["gp", "phone"], email: ["em", "email"], school: ["sc", "school"], class_label: ["cl", "class"], area: ["ar", "area"], heard_from: ["hf", "heard"], heard_other: ["ho", "other"], category_key: ["ca", "category"] };
@@ -220,23 +217,13 @@ function scrollToPanel(toForm) {
 
 /* ---------- header and menu controls ---------- */
 function paintHeader() {
-  const s = sess(), slot = $("#authslot");
-  if (slot) slot.innerHTML = s ? `<a class="ib hx" href="#orient" data-mine>${L("My account", "আমার অ্যাকাউন্ট")}</a>` : `<button type="button" class="ib hx" data-auth="signin">${L("Sign in", "সাইন ইন")}</button>`;
+  const slot = $("#authslot");
+  if (slot) slot.innerHTML = "";
   const drl = $("#drl");
-  if (!drl) return;
-  let box = $("#drauth");
-  if (!box) { box = document.createElement("div"); box.id = "drauth"; drl.prepend(box); }
-  const enrolled = S.mine && S.mine.apps.some(a => a.kind === "class" && a.status === "approved");
-  box.innerHTML = s ? `<a href="#orient" data-mine>${L("My applications", "আমার আবেদন")}</a>${enrolled ? `<a href="portal.html">${L("Student portal", "স্টুডেন্ট পোর্টাল")}</a>` : ""}<a href="#" data-signout>${L("Sign out", "সাইন আউট")}</a>`
-    : `<a href="#" data-auth="signin">${L("Sign in", "সাইন ইন")}</a><a href="#" data-auth="signup">${L("Create account", "অ্যাকাউন্ট খোলো")}</a>`;
+  if (drl) { const box = $("#drauth"); if (box) box.remove(); }
 }
 
 /* ---------- enrollment panel ---------- */
-const lockHtml = () => `<div class="en-lock"><div class="en-lockic" aria-hidden="true"><svg viewBox="0 0 24 24" class="ic"><path d="M6 10V8a6 6 0 0 1 12 0v2M5 10h14v11H5zM12 14v3"/></svg></div>
-<h3>${L("You must log in or create an account to proceed.", "এগোতে হলে লগ ইন করো অথবা নতুন অ্যাকাউন্ট খোলো।")}</h3>
-<p class="fh">${L("You only need a phone number and a password. Sharing the website does not need an account.", "শুধু একটি ফোন নম্বর ও পাসওয়ার্ড লাগবে। ওয়েবসাইট শেয়ার করতে অ্যাকাউন্ট লাগে না।")}</p>
-<div class="en-btns"><button type="button" class="btn g" data-auth="signin">${L("Sign In", "সাইন ইন")}</button><button type="button" class="btn o" data-auth="signup">${L("Create Account", "অ্যাকাউন্ট খোলো")}</button></div></div>`;
-
 async function loadMine() {
   const [apps, pays] = await Promise.all([
     rest("enrollment_applications?select=*&order=created_at.desc"),
@@ -247,23 +234,12 @@ async function loadMine() {
   return { apps: apps || [], pays: pays || [], info };
 }
 
-const barHtml = () => `<div class="en-bar"><span>${L("Signed in as", "সাইন ইন:")} <b>${E(myName() || "—")}</b></span><button type="button" class="linkbtn" data-signout>${L("Sign out", "সাইন আউট")}</button></div>`;
 export async function renderPanel(opts = {}) {
   const box = $("#enrol");
   if (!box) return;
-  if (!sess()) { box.innerHTML = lockHtml(); return; }
-  if (opts.done) { box.innerHTML = barHtml() + doneHtml(opts.done); const c = $(".cf", box); c && c.focus({ preventScroll: true }); return; }
-  box.innerHTML = `<p class="fh" role="status">${L("Loading your account…", "তোমার অ্যাকাউন্ট লোড হচ্ছে…")}</p>`;
-  try { S.mine = await loadMine(); }
-  catch (e) {
-    if (isAuthError(e)) { dropSession(); paintHeader(); box.innerHTML = lockHtml(); return; }
-    if (isNet(e)) { box.innerHTML = `<p class="en-err" role="alert">${M(MSG.offline)}</p><p><button type="button" class="btn o" data-reload>${L("Try again", "আবার চেষ্টা করো")}</button></p>`; return; }
-    S.mine = { apps: [], pays: [], info: {} };   /* the server answered with an error, so the connection is fine: still show the form */
-  }
-  paintHeader();
-  const { apps } = S.mine, showForm = opts.form || !apps.length;
-  box.innerHTML = `${barHtml()}
-${appsHtml()}${showForm ? formHtml(opts.form || {}) : `<p class="en-new"><button type="button" class="btn g" data-new>${L("Start a new application", "নতুন আবেদন শুরু করো")}</button></p>`}`;
+  S.mine = { apps: [], pays: [], info: {} };
+  if (opts.done) { box.innerHTML = doneHtml(opts.done); const c = $(".cf", box); c && c.focus({ preventScroll: true }); return; }
+  box.innerHTML = formHtml(opts.form || {});
 }
 
 /* ---------- application status ---------- */
@@ -308,7 +284,7 @@ function payHtml(px) {
 <div class="fg">${fld(px + "-ps", L("Number you sent money from", "যে নম্বর থেকে টাকা পাঠিয়েছ"), txt(px + "-ps", "", 'type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="off"'))}
 ${fld(px + "-pt", L("Transaction ID", "ট্রানজেকশন আইডি"), txt(px + "-pt", "", 'autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="8N7A6D5C4B"'))}
 ${fld(px + "-pa", L("Amount sent (taka)", "পাঠানো টাকার পরিমাণ"), txt(px + "-pa", "", 'type="text" inputmode="decimal" placeholder="0"'), { opt: true })}
-${pc.receipt ? fld(px + "-pr", L("Screenshot or receipt", "স্ক্রিনশট বা রসিদ"), `<input id="${px}-pr" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">`, { opt: true, wide: true }) : ""}</div>
+${pc.receipt && sess() ? fld(px + "-pr", L("Screenshot or receipt", "স্ক্রিনশট বা রসিদ"), `<input id="${px}-pr" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">`, { opt: true, wide: true }) : ""}</div>
 <p class="en-note">${L("Your payment stays “Pending verification” until our team checks it. Sending this form does not mean the payment is verified.", "আমাদের টিম যাচাই না করা পর্যন্ত পেমেন্ট “যাচাইয়ের অপেক্ষায়” থাকবে। ফর্ম পাঠানো মানেই পেমেন্ট যাচাই হয়ে যাওয়া নয়।")}</p></fieldset>`;
 }
 
@@ -338,7 +314,7 @@ function formHtml(v) {
 ${fld("ef-ca", L("Class category", "শ্রেণির ধরন"), `<select id="ef-ca"><option value="">${R.dataset.l === "bn" ? "বেছে নাও" : "Choose"}</option>${cats.map(c => `<option value="${c.key}" ${c.key === cat ? "selected" : ""}>${E(R.dataset.l === "bn" ? c.bn || c.en : c.en || c.bn)}</option>`).join("")}</select>`, { hidden: kind !== "class" })}
 ${fld("ef-of", L("Course or subjects", "কোর্স বা বিষয়"), offeringControl(cat, v.offering), { opt: true, hidden: kind !== "class" })}
 ${fld("ef-sn", L("Student’s full name", "শিক্ষার্থীর পুরো নাম"), txt("ef-sn", v.student_name, 'autocomplete="name" maxlength="120"'))}
-${fld("ef-sp", L("Student’s phone number", "শিক্ষার্থীর ফোন নম্বর"), txt("ef-sp", v.student_phone || myPhone(), 'type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"'))}
+${fld("ef-sp", L("Student’s phone number", "শিক্ষার্থীর ফোন নম্বর"), txt("ef-sp", v.student_phone, 'type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"'))}
 ${fld("ef-gn", L("Guardian’s full name", "অভিভাবকের পুরো নাম"), txt("ef-gn", v.guardian_name, 'autocomplete="off" maxlength="120"'))}
 ${fld("ef-gp", L("Guardian’s phone number", "অভিভাবকের ফোন নম্বর"), txt("ef-gp", v.guardian_phone, 'type="tel" inputmode="tel" autocomplete="off" placeholder="01XXXXXXXXX"'))}
 ${fld("ef-em", L("Gmail / email address", "জিমেইল / ইমেইল ঠিকানা"), txt("ef-em", v.email, 'type="email" inputmode="email" autocomplete="email" placeholder="name@gmail.com" maxlength="200"'))}
@@ -395,7 +371,6 @@ function showServerError(form, err, px) {
   else if (isNet(err) || /Failed to fetch|network/i.test(code)) msg.innerHTML = M(MSG.offline);
   else if (/PGRST20[25]|42P01|does not exist|Could not find|schema cache/i.test(code)) msg.innerHTML = M(["Enrollment is being set up. Please message us on WhatsApp 01405172842 to enroll now.", "এনরোলমেন্ট সেটআপ চলছে। এখনই এনরোল করতে হোয়াটসঅ্যাপে লেখো: 01405172842।"]);
   else msg.innerHTML = M(MSG.generic) + `<small class="fh"> (${E(String(code).slice(0, 110))})</small>`;
-  if (code === "not_signed_in" || isAuthError(err)) { dropSession(); paintHeader(); }
   const bad = form.querySelector("[aria-invalid=true]"); if (bad) bad.focus();
 }
 
@@ -423,11 +398,20 @@ async function submitForm(form) {
   go.disabled = true; go.setAttribute("aria-busy", "true");
   try {
     if (pay) body.payment = await paymentBody(pay);
-    const res = await rest("rpc/submit_application", { m: "POST", b: { p: body } });
+    const res = await submitAnonymousApplication(body);
     renderPanel({ done: Object.assign({}, res, { kind, category_key: body.category_key }) });
     scrollToPanel(false);
-    loadMine().then(m => { S.mine = m; paintHeader(); }).catch(() => { });
   } catch (err) { go.disabled = false; go.removeAttribute("aria-busy"); showServerError(form, err, "pay"); }
+}
+
+async function submitAnonymousApplication(body) {
+  const r = await nfetch(SB + "/rest/v1/rpc/submit_application", {
+    method: "POST",
+    headers: { apikey: KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ p: body })
+  }, 1);
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
 }
 
 async function submitLatePayment(form) {
@@ -459,7 +443,7 @@ ${r.payment_submitted ? `<dt>${L("Payment", "পেমেন্ট")}</dt><dd>${
 ${orientation ? `<dt>${L("Orientation", "ওরিয়েন্টেশন")}</dt><dd>${when}</dd>` : ""}</dl>
 ${venueHtml(venue, L("Orientation venue", "ওরিয়েন্টেশনের স্থান")) || `<div class="cf-venue"><b>Eduverse Excellence</b><p>${L("The venue and map details will be shared by our team.", "স্থান ও ম্যাপের বিস্তারিত আমাদের টিম জানাবে।")}</p></div>`}
 <p class="cf-wait">${L("Please wait for our confirmation before you come. This does not yet mean you are approved or given a shift.", "আসার আগে আমাদের নিশ্চিতকরণের অপেক্ষা করো। এর মানে এখনই অনুমোদন বা শিফট দেওয়া হয়েছে এমন নয়।")}</p>
-<p><button type="button" class="btn o s" data-mine-refresh>${L("See my applications", "আমার আবেদন দেখো")}</button></p></div>
+</div>
 <section class="inv" aria-labelledby="inv-h"><h3 id="inv-h">${L("Invite Your Friends!", "বন্ধুদের আমন্ত্রণ জানাও!")}</h3>
 <p class="inv-bn" lang="bn">বন্ধুদেরও সঙ্গে নাও!</p><p class="inv-bn2" lang="bn">জীবনযুদ্ধটা হোক পরিচিত মানুষদের সাথে!</p>
 <p>Share Eduverse Excellence with your friends and take the next step together.</p>
@@ -469,24 +453,16 @@ ${venueHtml(venue, L("Orientation venue", "ওরিয়েন্টেশন�
 
 /* ---------- wiring ---------- */
 export function start(intent) {
-  S.intent = intent;
-  try { sessionStorage.setItem("ev-intent", JSON.stringify(intent)); } catch (e) { }
-  if (!sess()) { openAuth("signin", true); return; }
-  takeIntent();
-  renderPanel({ form: intent }).then(() => scrollToPanel(true));
+  renderPanel({ form: intent || { kind: "orientation" } }).then(() => scrollToPanel(true));
 }
 
 export function initEnroll(site, { editing = false } = {}) {
   S.site = site; S.editing = editing;
   const box = $("#enrol");
   paintHeader();
-  if (editing) { if (box) box.innerHTML = lockHtml(); return { start: () => { } }; }
+  if (editing) { if (box) box.innerHTML = `<p class="fh">${L("Students can submit this form without creating an account.", "শিক্ষার্থীরা অ্যাকাউন্ট না খুলেই এই ফর্ম জমা দিতে পারবে।")}</p>`; return { start: () => { } }; }
 
   document.addEventListener("click", e => {
-    const a = e.target.closest("[data-auth]");
-    if (a) { e.preventDefault(); openAuth(a.dataset.auth, false); return; }
-    if (e.target.closest("[data-signout]")) { e.preventDefault(); signOut(); return; }
-    if (e.target.closest("[data-mine]")) { e.preventDefault(); renderPanel().then(() => scrollToPanel(false)); return; }
     const go = e.target.closest('a[href="#orient"]');
     if (go && !go.closest("#enrol")) { e.preventDefault(); start({ kind: "orientation" }); }
   });
@@ -528,13 +504,9 @@ export function initEnroll(site, { editing = false } = {}) {
   box.addEventListener("input", e => { const t = e.target; if (t.id && t.closest(".f.bad")) setErr(t.closest("form"), t.id, null); if (t.id && /-pt$/.test(t.id)) { const p = t.selectionStart; t.value = t.value.toUpperCase(); t.setSelectionRange(p, p); } });
   box.addEventListener("submit", e => { e.preventDefault(); if (e.target.id === "enf") submitForm(e.target); else if (e.target.dataset.payapp) submitLatePayment(e.target); });
 
-  /* arrived from another page with #signin / #signup, or came back after signing in */
+  /* Redirect old student-auth URLs to the public enrollment form. */
   const h = location.hash;
-  if ((h === "#signin" || h === "#signup") && !sess()) { history.replaceState(null, "", location.pathname + location.search + "#orient"); openAuth(h.slice(1), false); renderPanel(); }
-  else {
-    let intent = null;
-    if (sess()) intent = takeIntent();
-    renderPanel(intent ? { form: intent } : {}).then(() => { if (intent || h === "#orient") scrollToPanel(!!intent); });
-  }
+  if (h === "#signin" || h === "#signup") history.replaceState(null, "", location.pathname + location.search + "#orient");
+  renderPanel().then(() => { if (h === "#orient" || h === "#signin" || h === "#signup") scrollToPanel(false); });
   return { start };
 }
