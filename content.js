@@ -79,10 +79,16 @@ export const DEFAULTS = {
 };
 
 /* Saved value over default. Lists are replaced as a whole. */
-export const conf = (settings, key) => Object.assign(
-  {}, structuredClone(DEFAULTS[key] || {}), settings?.[key] || {},
-  key === "contact" ? { whatsapp: WHATSAPP, phone: CONTACT_PHONE } : {}
-);
+export const conf = (settings, key) => {
+  const value = Object.assign(
+    {}, structuredClone(DEFAULTS[key] || {}), settings?.[key] || {},
+    key === "contact" ? { whatsapp: WHATSAPP, phone: CONTACT_PHONE } : {}
+  );
+  if (key === "orientation" && /^Free Exam Kit\s*\+\s*2 Comprehensive Model Tests\s*\+\s*T-Shirt$/i.test(String(value.gift || "").trim())) {
+    value.gift = "";
+  }
+  return value;
+};
 
 export const httpUrl = u => /^https?:\/\/[^\s"'<>]+$/i.test(String(u || "").trim()) ? String(u).trim() : "";
 

@@ -312,15 +312,12 @@ function formHtml(v) {
 <label class="en-opt"><input type="radio" name="kind" value="class" ${kind === "class" ? "checked" : ""} ${cats.length ? "" : "disabled"}><span><b>${L("Class enrollment", "ক্লাসে ভর্তি")}</b><small>${L("Join a class", "ক্লাসে যোগ দাও")}</small></span></label></div></fieldset>
 <div class="fg">
 ${fld("ef-ca", L("Class category", "শ্রেণির ধরন"), `<select id="ef-ca"><option value="">${R.dataset.l === "bn" ? "বেছে নাও" : "Choose"}</option>${cats.map(c => `<option value="${c.key}" ${c.key === cat ? "selected" : ""}>${E(R.dataset.l === "bn" ? c.bn || c.en : c.en || c.bn)}</option>`).join("")}</select>`, { hidden: kind !== "class" })}
-${fld("ef-of", L("Course or subjects", "কোর্স বা বিষয়"), offeringControl(cat, v.offering), { opt: true, hidden: kind !== "class" })}
 ${fld("ef-sn", L("Student’s full name", "শিক্ষার্থীর পুরো নাম"), txt("ef-sn", v.student_name, 'autocomplete="name" maxlength="120"'))}
 ${fld("ef-sp", L("Student’s phone number", "শিক্ষার্থীর ফোন নম্বর"), txt("ef-sp", v.student_phone, 'type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"'))}
 ${fld("ef-gn", L("Guardian’s full name", "অভিভাবকের পুরো নাম"), txt("ef-gn", v.guardian_name, 'autocomplete="off" maxlength="120"'))}
 ${fld("ef-gp", L("Guardian’s phone number", "অভিভাবকের ফোন নম্বর"), txt("ef-gp", v.guardian_phone, 'type="tel" inputmode="tel" autocomplete="off" placeholder="01XXXXXXXXX"'))}
-${fld("ef-em", L("Gmail / email address", "জিমেইল / ইমেইল ঠিকানা"), txt("ef-em", v.email, 'type="email" inputmode="email" autocomplete="email" placeholder="name@gmail.com" maxlength="200"'))}
 ${fld("ef-sc", L("School / college name", "স্কুল / কলেজের নাম"), txt("ef-sc", v.school, 'autocomplete="off" maxlength="200"'))}
 ${fld("ef-cl", L("Class", "শ্রেণি"), `<select id="ef-cl"><option value="">${R.dataset.l === "bn" ? "বেছে নাও" : "Choose"}</option>${CLASSES.map(c => `<option value="${c}" ${c === cl ? "selected" : ""}>${R.dataset.l === "bn" ? BN_DIGIT(c.replace("Class ", "")) + " শ্রেণি" : c}</option>`).join("")}</select>`)}
-${fld("ef-ar", L("Where will you be coming from?", "তুমি কোন এলাকা থেকে আসবে?"), txt("ef-ar", v.area, `maxlength="160" placeholder="${E(R.dataset.l === "bn" ? "যেমন: মিরপুর, উত্তরা, ধানমন্ডি" : "For example: Mirpur, Uttara, Dhanmondi")}"`), { hint: L("Your current area or locality", "তোমার বর্তমান এলাকা") })}
 </div>
 <div class="f en-heard" id="w-ef-hf"><span class="flabel" id="ef-hfl">${L("How did you hear about us?", "আমাদের কথা কীভাবে জানলে?")} *</span><div class="chips" role="radiogroup" aria-labelledby="ef-hfl">${HEARD.map(h => `<label class="en-opt"><input type="radio" name="ef-hf" value="${h[0]}" ${heard === h[0] ? "checked" : ""}><span>${L(h[0], h[1])}</span></label>`).join("")}</div><span class="er" id="ef-hf-er" aria-live="polite"></span></div>
 <div class="f en-other" id="w-ef-ho" ${heard === "Others" ? "" : "hidden"}><label for="ef-ho">${L("Where did you hear about Eduverse?", "এডুভার্সের কথা কোথায় জানলে?")} *</label><div class="bubble"><input id="ef-ho" value="${E(v.heard_other || "")}" maxlength="300" placeholder="${E(R.dataset.l === "bn" ? "এখানে লেখো…" : "Type here…")}"></div><span class="er" id="ef-ho-er" aria-live="polite"></span></div>
@@ -382,7 +379,7 @@ async function submitForm(form) {
   const check = (id, pair) => setErr(form, id, pair);
   msg.innerHTML = "";
   const rules = [["ef-sn", g("ef-sn").length >= 2, "name"], ["ef-sp", !!phone11(g("ef-sp")), "phone"], ["ef-gn", g("ef-gn").length >= 2, "name"], ["ef-gp", !!phone11(g("ef-gp")), "phone"],
-    ["ef-em", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g("ef-em")), "email"], ["ef-sc", g("ef-sc").length >= 2, "school"], ["ef-cl", !!g("ef-cl"), "class"], ["ef-ar", g("ef-ar").length >= 2, "area"],
+    ["ef-sc", g("ef-sc").length >= 2, "school"], ["ef-cl", !!g("ef-cl"), "class"],
     ["ef-hf", !!heard, "heard"], ["ef-ho", heard !== "Others" || g("ef-ho").length >= 2, "other"], ["ef-ca", kind !== "class" || !!g("ef-ca"), "category"]];
   rules.forEach(([id, ok, m]) => check(id, ok ? null : MSG[m]));
   let ok = rules.every(r => r[1]) && !!kind;
@@ -391,9 +388,9 @@ async function submitForm(form) {
   if (needPay && !pay) ok = false;
   if (!ok) { msg.innerHTML = M(["Please fix the highlighted fields.", "চিহ্নিত ঘরগুলো ঠিক করো।"]); const bad = form.querySelector("[aria-invalid=true]"); bad && bad.focus(); return; }
   const body = {
-    kind, category_key: kind === "class" ? g("ef-ca") : null, offering: kind === "class" ? g("ef-of") : "Free orientation",
-    student_name: g("ef-sn"), student_phone: phone11(g("ef-sp")), guardian_name: g("ef-gn"), guardian_phone: phone11(g("ef-gp")), email: g("ef-em").toLowerCase(),
-    school: g("ef-sc"), class_label: g("ef-cl"), area: g("ef-ar"), heard_from: heard, heard_other: heard === "Others" ? g("ef-ho") : null
+    kind, category_key: kind === "class" ? g("ef-ca") : null, offering: null,
+    student_name: g("ef-sn"), student_phone: phone11(g("ef-sp")), guardian_name: g("ef-gn"), guardian_phone: phone11(g("ef-gp")), email: null,
+    school: g("ef-sc"), class_label: g("ef-cl"), area: null, heard_from: heard, heard_other: heard === "Others" ? g("ef-ho") : null
   };
   go.disabled = true; go.setAttribute("aria-busy", "true");
   try {
