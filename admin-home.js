@@ -16,7 +16,7 @@ const CARDS = [
   { key: "orientation", title: "Orientation: ON / OFF and date", help: "Switching this OFF hides the popup and closes orientation registration. A date that has passed is never shown as upcoming.", fields: [
     bool("open", "Show Orientation (ON = registration open)"), bool("show_date", "Show the date and time on the website"),
     { k: "date", label: "Orientation date", type: "date" }, text("time", "Time (for example 10:30 AM)"), text("start", "Countdown target, optional (YYYY-MM-DD HH:MM)"),
-    ...pair("desc", "Description", area), ...pair("expired", "Message after the date has passed"), ...pair("closed", "Message when OFF"), text("gift", "Welcome gift line (leave empty if none)"), ...pair("confirm", "Message after an orientation application is sent (includes the 12-hour promise)", area)] },
+    ...pair("desc", "Description", area), ...pair("expired", "Message after the date has passed"), ...pair("closed", "Message when OFF"), ...pair("confirm", "Message after an orientation application is sent (includes the 12-hour promise)", area)] },
   { key: "popup", title: "Orientation popup", help: "Appears on the homepage after the delay. It never appears while orientation is OFF.", fields: [
     bool("enabled", "Show the popup"), { k: "image", label: "Banner image (optional)", type: "image" }, ...pair("title", "Title"), ...pair("text", "Supporting text", area), ...pair("cta", "Button label"),
     { k: "link", label: "Button goes to", type: "dest" }, num("delay", "Delay in seconds", 1, 30),

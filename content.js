@@ -19,8 +19,8 @@ export const DEFAULTS = {
   },
   ticker: {
     on: true, paused: false, speed: 40, from: "", to: "",
-    en: "Free orientation · welcome gifts · two free classes. Reserve your seat today.",
-    bn: "ফ্রি ওরিয়েন্টেশন · স্বাগত উপহার · দুইটি ফ্রি ক্লাস। আজই সিট রিজার্ভ করুন।"
+    en: "Free orientation · two free classes. Reserve your seat today.",
+    bn: "ফ্রি ওরিয়েন্টেশন · দুইটি ফ্রি ক্লাস। আজই সিট রিজার্ভ করুন।"
   },
   badges: {
     items: [
@@ -53,9 +53,9 @@ export const DEFAULTS = {
   why_video: { visible: true, url: "" },
   gallery: { visible: true, show_placeholder: false, placeholder_en: "Classroom photos are coming soon.", placeholder_bn: "শ্রেণিকক্ষের ছবি শিগগিরই আসছে।", items: [] },
   orientation: {
-    open: true, show_date: false, date: "", time: "", start: "", gift: "",
-    desc_en: "Free year-round academic guidance, welcome gifts and two free classes. No payment is needed.",
-    desc_bn: "বছরজুড়ে ফ্রি একাডেমিক দিকনির্দেশনা, স্বাগত উপহার ও দুইটি ফ্রি ক্লাস। কোনো পেমেন্ট লাগবে না।",
+    open: true, show_date: false, date: "", time: "", start: "",
+    desc_en: "Free year-round academic guidance and two free classes. No payment is needed.",
+    desc_bn: "বছরজুড়ে ফ্রি একাডেমিক দিকনির্দেশনা ও দুইটি ফ্রি ক্লাস। কোনো পেমেন্ট লাগবে না।",
     expired_en: "The next orientation date will be announced soon.", expired_bn: "পরবর্তী ওরিয়েন্টেশনের তারিখ শিগগিরই জানানো হবে।",
     closed_en: "Orientation registration is closed for now.", closed_bn: "ওরিয়েন্টেশন নিবন্ধন আপাতত বন্ধ।",
     confirm_en: "Your application has been successfully submitted. Our team will contact you within 12 hours and send you a message with the orientation location, time and venue details.",
